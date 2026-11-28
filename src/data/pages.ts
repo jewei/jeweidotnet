@@ -89,6 +89,14 @@ export const pages = {
       'Weekstory keeps your story on your phone. No account, no analytics, no tracking. What the app stores, what it collects, and how purchases work.',
     card: 'Your story stays on your phone. Nothing is collected.',
   },
+  hallOfBlessingsPrivacy: {
+    path: '/hall-of-blessings/privacy/',
+    title: 'Hall of Blessings privacy policy',
+    eyebrow: 'Hall of Blessings',
+    description:
+      'Hall of Blessings keeps wishes on your phone. Free use needs no account. This policy covers paid offerings, refunds, and how to ask us to delete data.',
+    card: 'Wishes stay on your phone. No ads, no account, no analytics.',
+  },
 } as const;
 
 export type PageKey = keyof typeof pages;
