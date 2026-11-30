@@ -719,9 +719,18 @@ describe('keyboard', () => {
     for (let stop = 0; stop < 40; stop++) {
       await page.keyboard.press(tab);
       const found = await page.evaluate(async () => {
-        await new Promise(requestAnimationFrame);
         const el = document.activeElement;
         if (!el || el === document.body) return '';
+        // Tab's scroll-into-view can take more than one frame on Linux CI WebKit.
+        // Wait until the focused box stops moving, then measure the ring.
+        let prev = '';
+        for (let i = 0; i < 30; i++) {
+          await new Promise(requestAnimationFrame);
+          const box = el.getBoundingClientRect();
+          const key = `${box.top}:${box.left}:${box.bottom}:${box.right}`;
+          if (key === prev) break;
+          prev = key;
+        }
         const style = getComputedStyle(el);
         if (style.outlineStyle === 'none') return '';
         const grow = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
