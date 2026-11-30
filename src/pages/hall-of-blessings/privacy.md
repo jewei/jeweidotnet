@@ -4,7 +4,7 @@ page: hallOfBlessingsPrivacy
 schemaType: WebPage
 ---
 
-_This page is a draft and is not in effect until it is published. The effective date will be set at publication (placeholder: EFFECTIVE_DATE_TBD)._
+_Effective date: 30 November 2026._
 
 This policy covers **Hall of Blessings** (萬福殿), a mobile app for visiting a virtual temple and, if you choose, buying digital offerings. It is operated by **Jewei Mak**, as an individual.
 
@@ -55,7 +55,7 @@ To ask us to delete data, email **[support@jewei.net](mailto:support@jewei.net)*
 
 ## Where data is processed
 
-Paid-offering records are processed on Cloudflare Workers and D1. The Cloudflare region is still to be confirmed (placeholder: CLOUDFLARE_REGION_TBD). See the **[Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)**.
+Paid-offering records are processed on Cloudflare Workers and D1. The Cloudflare region is Asia-Pacific. See the **[Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)**.
 
 Apple and Google process payments under their own privacy policies.
 
@@ -67,11 +67,11 @@ Hall of Blessings does not ask for a name, email, or account from anyone, includ
 
 ## Changes and contact
 
-When this policy is published, and whenever it later changes, the effective date at the top will change with it. For a privacy question, email **[support@jewei.net](mailto:support@jewei.net)**.
+If this policy changes, the date at the top will change with it. For a privacy question, email **[support@jewei.net](mailto:support@jewei.net)**.
 
 ## 繁體中文
 
-_本頁為草稿，於正式發布前不生效。生效日期將於發布時填上（暫用標記：EFFECTIVE_DATE_TBD）。_
+_生效日期：2026 年 11 月 30 日。_
 
 本政策適用於「**萬福殿**」（Hall of Blessings）行動應用程式。您可免費參觀虛擬廟宇，也可自行選擇購買數位供奉。營運方為 **Jewei Mak**（個人，非公司）。
 
@@ -122,7 +122,7 @@ _本頁為草稿，於正式發布前不生效。生效日期將於發布時填�
 
 ### 資料在何處處理
 
-付費供奉紀錄由 Cloudflare Workers 及 D1 處理。Cloudflare 的地區仍待確認（暫用標記：CLOUDFLARE_REGION_TBD）。詳見 **[Cloudflare 隱私權政策](https://www.cloudflare.com/privacypolicy/)**。
+付費供奉紀錄由 Cloudflare Workers 及 D1 處理。Cloudflare 的地區為亞太地區（Asia-Pacific）。詳見 **[Cloudflare 隱私權政策](https://www.cloudflare.com/privacypolicy/)**。
 
 Apple 與 Google 依其本身的隱私權政策處理付款。
 
@@ -134,11 +134,11 @@ Apple 與 Google 依其本身的隱私權政策處理付款。
 
 ### 變更與聯絡
 
-本政策正式發布時，以及日後如有修改，上方的生效日期會一併更新。如有隱私權問題，請寄信至 **[support@jewei.net](mailto:support@jewei.net)**。
+本政策如有修改，上方的生效日期會一併更新。如有隱私權問題，請寄信至 **[support@jewei.net](mailto:support@jewei.net)**。
 
 ## 简体中文
 
-_本页为草稿，在正式发布前不生效。生效日期将于发布时填写（暂用标记：EFFECTIVE_DATE_TBD）。_
+_生效日期：2026 年 11 月 30 日。_
 
 本政策适用于「**萬福殿**」（Hall of Blessings）移动应用。您可免费参观虚拟庙宇，也可自行选择购买数字供奉。运营方为 **Jewei Mak**（个人，非公司）。
 
@@ -189,7 +189,7 @@ _本页为草稿，在正式发布前不生效。生效日期将于发布时填�
 
 ### 数据在何处处理
 
-付费供奉记录由 Cloudflare Workers 及 D1 处理。Cloudflare 的地区仍待确认（暂用标记：CLOUDFLARE_REGION_TBD）。详见 **[Cloudflare 隐私权政策](https://www.cloudflare.com/privacypolicy/)**。
+付费供奉记录由 Cloudflare Workers 及 D1 处理。Cloudflare 的地区为亚太地区（Asia-Pacific）。详见 **[Cloudflare 隐私权政策](https://www.cloudflare.com/privacypolicy/)**。
 
 Apple 与 Google 按其本身的隐私权政策处理付款。
 
@@ -201,4 +201,4 @@ Apple 与 Google 按其本身的隐私权政策处理付款。
 
 ### 变更与联系
 
-本政策正式发布时，以及日后如有修改，上方的生效日期会一并更新。如有隐私问题，请发邮件至 **[support@jewei.net](mailto:support@jewei.net)**。
+本政策如有修改，上方的生效日期会一并更新。如有隐私问题，请发邮件至 **[support@jewei.net](mailto:support@jewei.net)**。
