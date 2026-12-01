@@ -22,4 +22,4 @@ Your own moments are free. A one-time purchase, made through the App Store, show
 
 ## Get in touch
 
-For a question, a bug, or a correction to a moment, email **[jewei@duck.com](mailto:jewei@duck.com)**. Please include your iPhone model, the iOS version, and what you saw. Do not send your exported story file unless you are asked for it.
+For a question, a bug, or a correction to a moment, email **[support@jewei.net](mailto:support@jewei.net)**. Please include your iPhone model, the iOS version, and what you saw. Do not send your exported story file unless you are asked for it.
