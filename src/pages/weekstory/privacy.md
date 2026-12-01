@@ -43,4 +43,4 @@ Deleting the app removes everything Weekstory stored.
 
 ## Changes and contact
 
-If this policy changes, the date above changes with it. For a privacy question, email **[jewei@duck.com](mailto:jewei@duck.com)**.
+If this policy changes, the date above changes with it. For a privacy question, email **[support@jewei.net](mailto:support@jewei.net)**.
