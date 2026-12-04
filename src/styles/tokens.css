@@ -54,7 +54,6 @@
   --eye-shade: oklch(55% 0.04 40);
 
   /* Type families (variables come from Astro's font API) */
-  --display: var(--font-display), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
   --serif: var(--font-serif), ui-serif, Georgia, serif;
@@ -75,10 +74,10 @@
   --leading-snug: 1.25;
   --leading-body: 1.55;
   --leading-prose: 1.72;
-  --tracking-display: -0.045em;
+  --tracking-display: -0.035em;
   --tracking-heading: -0.025em;
   --tracking-label: 0.06em;
-  --tracking-caps: 0.1em;
+  --tracking-caps: 0.08em;
 
   /* Space: 4px base */
   --space-1: 0.25rem;

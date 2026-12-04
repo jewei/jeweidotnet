@@ -89,7 +89,7 @@ const active = (match: readonly string[]) => match.some((prefix) => path.startsW
     border-top: var(--hairline);
   }
 
-  /* Each tab grows from its label's width, so the wide face never collides at 320px */
+  /* Each tab grows from its label's width so the row never collides at 320px */
   .header__nav ul {
     display: flex;
   }
@@ -108,10 +108,10 @@ const active = (match: readonly string[]) => match.some((prefix) => path.startsW
     justify-content: center;
     min-height: 44px;
     padding-inline: var(--space-1);
-    font-family: var(--display);
+    font-family: var(--mono);
     font-size: var(--step--3);
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--fg-2);
     text-decoration: none;

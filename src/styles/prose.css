@@ -1,6 +1,6 @@
 /*
  * Long-form reading styles for Markdown output (posts and prose pages).
- * Apply with class="prose". H2 is the wide display face, H3 and H4 are sans;
+ * Apply with class="prose". Headings are Geist (H2 at 800, H3 and H4 at 600);
  * body text is serif.
  */
 
@@ -26,7 +26,7 @@
 }
 
 .prose h2 {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-size: var(--step-2);
   font-weight: 800;
   letter-spacing: var(--tracking-display);
