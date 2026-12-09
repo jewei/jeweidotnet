@@ -9,7 +9,7 @@ tags: ["ai", "macos", "swift"]
 
 When I [released Claude Meter](/introducing-claude-meter/), it had one job: put your Claude usage in the macOS menu bar so a rate limit wouldn't catch you mid-task. That job hasn't changed.
 
-The first popover worked, though it looked like a gray spreadsheet. For 2.0, I rebuilt the interface around a different framing. Instead of watching a quota climb toward 100%, you see the energy you have left and spend it down.
+But the popover behind that number was a tidy spreadsheet of gray bars and gray numbers. Very Correct, very forgettable. For 2.0, I rebuilt the interface around a different framing. Instead of watching a quota climb toward 100%, you see the energy you have left and spend it down.
 
 ![Two Claude Meter popovers side by side in the new style.](../../assets/content/claude-meter-2-display-types.jpg)
 
@@ -25,7 +25,7 @@ Everything below is new in 2.0.
 
 Open the popover and you get a one-line status, such as "You're cruising", "Pace yourself", or "Almost tapped out", followed by a card for each account.
 
-Instead of "84% used" creeping up, the rings or bars deplete as you work. They turn from green to amber to red as your window runs dry. The underlying numbers are identical, but reading what is left makes it faster to decide whether to keep going or take a break until the window resets.
+Instead of "84% used" creeping up, the rings or bars deplete as you work. They turn from green to amber to red as your window runs dry. The underlying numbers are identical, but reading what is left makes it faster to decide whether to keep shipping or go touch grass until the window refills.
 
 If you prefer the classic "% used" view, you can switch back in one click.
 
@@ -54,7 +54,7 @@ Version 2.0 adds an **Appearance** tab with three options:
 
 The rest of the app got updated to match:
 
-- **Notifications.** Alerts fire when a window runs low and when it refills.
+- **Notifications.** A window running low sends a nudge that reads "Running low ⚡ — maybe touch grass? 🌱", and a refill sends "You're refueled! 🎉".
 - **Desktop widget.** The widget now uses the same depleting energy rings in light and dark mode.
 - **Zero-config setup.** Claude Meter still reads from Claude Code's status line, so installing it is all you need to do.
 - **Local-only data.** Usage comes from files already on your Mac, with no middleman server, no account, and no telemetry.
@@ -62,7 +62,7 @@ The rest of the app got updated to match:
 
 ## Built with Claude
 
-Version 2.0 started as a mockup in Claude's design tool and was built almost end to end with Claude Code.
+Version 2.0 started as a mockup in Claude's design tool and was built almost end to end with Claude Code. An app for Claude users, polished by Claude itself.
 
 ## Download
 
@@ -71,3 +71,5 @@ Claude Meter 2.0 is free, open source, signed, and notarized for macOS 14 and la
 - [Download Claude Meter 2.0](https://github.com/jewei/claude-meter/releases/latest)
 - [Source code and issues on GitHub](https://github.com/jewei/claude-meter)
 - [Sponsor the project](https://github.com/sponsors/jewei)
+
+If it saves you from one more rate limit ambush, that's the whole point.

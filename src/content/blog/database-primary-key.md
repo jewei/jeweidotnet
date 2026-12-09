@@ -12,7 +12,7 @@ You do not have to pick between an auto-increment integer and a UUID. For most s
 
 ## Comparing integers, UUIDv7, and NanoID
 
-| Feature                  | Big Integers        | UUIDv7                               | nanoid             |
+| Feature                  | Big Integers        | UUIDv7                               | NanoID             |
 | ------------------------ | ------------------- | ------------------------------------ | ------------------ |
 | **Example**              | 9223372036854775807 | 019535d9-3df7-79fb-b466-fa907fa17f9e | FYaebyAFTGca       |
 | **Data Type**            | BIGINT              | BINARY(16) or `uuid`                 | CHAR(12) ascii_bin |
@@ -23,7 +23,7 @@ You do not have to pick between an auto-increment integer and a UUID. For most s
 | **Expose total records** | Yes                 | No                                   | No                 |
 | **Generation at**        | Database            | App, or PostgreSQL 18 `uuidv7()`     | App                |
 
-The example `BIGINT` is the signed maximum. MySQL also has `BIGINT UNSIGNED`, which goes up to 2⁶⁴, while PostgreSQL has no unsigned types. The nanoid column uses a custom 12-character length instead of the 21-character default. In MySQL, store it as `CHAR(12) CHARACTER SET ascii COLLATE ascii_bin`. The default collation ignores case, so `abc` and `ABC` would collide on a unique index.
+The example `BIGINT` is the signed maximum. MySQL also has `BIGINT UNSIGNED`, which goes up to 2⁶⁴, while PostgreSQL has no unsigned types. The NanoID column uses a custom 12-character length instead of the 21-character default. In MySQL, store it as `CHAR(12) CHARACTER SET ascii COLLATE ascii_bin`. The default collation ignores case, so `abc` and `ABC` would collide on a unique index.
 
 ### Integer as the primary key
 

@@ -39,11 +39,11 @@ Autopilot is when you give AI a task and let it run.
 
 This works when the job is clear and low-risk: cleaning data, drafting internal notes, generating test cases, or creating a first version of a report.
 
-It saves time, though you still need to inspect the result, because AI rarely fails loudly and often sounds right when it's wrong.
+It saves time, but you still need to inspect the result. AI rarely fails loudly, so the danger is an answer that sounds right and is wrong.
 
 ## 5. Workflows
 
-Instead of using AI ad hoc, you build repeatable processes. For example, you can analyze the customer, identify the pain point, draft the message, check the brand voice, and produce the final copy.
+Instead of using AI ad hoc, you build a process. For example, you can analyze the customer, identify the pain point, draft the message, check the brand voice, and produce the final copy.
 
 A workflow turns one-off prompting into a repeatable system.
 
@@ -67,7 +67,7 @@ The final level is an AI system that manages other AI systems.
 
 You set the goal, standards, constraints, and approval points. The orchestrator assigns the work, tracks progress, and combines the result.
 
-This sounds futuristic, yet it comes down to good delegation.
+This sounds futuristic, but it comes down to good delegation.
 
 ![The Eight Levels of AI Adoption infographic](../../assets/content/eight-levels-of-ai-adoption-infographic.jpg)
 

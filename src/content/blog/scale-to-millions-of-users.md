@@ -6,7 +6,7 @@ updatedDate: "2024-09-22T16:25:01.000Z"
 tags: ["system-design", "infrastructure"]
 ---
 
-Most web apps start on a single server, and they should. When traffic grows past what one machine can handle, you do not need a complex cloud stack right away. You split the system into stateless pieces, add caching and queues where they hurt first, and keep your hosting bill small for as long as possible.
+Most web apps start on a single server, and they should. When traffic grows past what one machine can handle, you do not need a complex cloud stack right away. You split the system into stateless pieces, add caching and queues where the load hurts first, and keep your hosting bill small for as long as possible.
 
 ## Where a single server breaks down
 
@@ -38,8 +38,8 @@ Many teams default to AWS the moment they think about scale. Having seen AWS bil
 
 DigitalOcean covers the same ground for much less:
 
-- **Cheap starting point.** When you have zero users or a few thousand, a $5 per month Droplet is plenty. As traffic grows, a $20 per month Droplet can handle tens of thousands of users, well up toward 100,000 users, without an unpredictable bill.
-- **Same scaling tools.** DigitalOcean includes block storage, S3-compatible object storage through Spaces, a CDN, and load balancers, without the pricing overhead of AWS, GCP, or Azure.
+- **Cheap starting point.** When you have zero users or a few thousand, a $5 per month Droplet is plenty, and ridiculously cheap. As traffic grows, a $20 per month Droplet can handle tens of thousands of users, well up toward 100,000 users, without an unpredictable bill.
+- **Same scaling tools.** DigitalOcean includes block storage, S3-compatible object storage through Spaces, a CDN, and load balancers, for far less than AWS, GCP, or Azure charge.
 - **Less ops overhead.** Pricing is predictable, deployments are straightforward, and 1-Click Apps cover common services quickly.
 
 Start with a single Droplet, keep your web tier stateless, and upgrade hardware or add components only when traffic demands it. Most teams never need AWS at the start, and there is no reason to pay for it before you have to.

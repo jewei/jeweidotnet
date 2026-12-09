@@ -50,7 +50,7 @@ My first recorded Codex prompt this year, on May 31, was:
 
 That started the move from Ghost to Astro, followed by [a redesign](/a-new-look/) in September. Putting the site in a plain Git repository also got me writing again.
 
-Between 2022 and 2025, I published six posts total, with none in 2024. Between June and October this year, I published twelve, including [Claude Code tips](/claude-code-tips/), [The Eight Levels of AI Adoption](/the-eight-levels-of-ai-adoption/), and [a performance review of how I use AI](/a-performance-review-of-how-i-use-ai/). Writing slowed the building down enough to test whether I understood what I had shipped.
+Between 2022 and 2025, I published six posts total, with none in 2024. Between June and October this year, I published twelve, including [Claude Code tips](/claude-code-tips/), [the eight levels of AI adoption](/the-eight-levels-of-ai-adoption/), and [a performance review of how I use AI](/a-performance-review-of-how-i-use-ai/). Writing slowed the building down enough to test whether I understood what I had shipped.
 
 I also used Claude as a study partner to pass the AWS Certified AI Practitioner and AWS Certified Cloud Practitioner exams, which are on my [résumé](/resume/).
 
@@ -64,7 +64,7 @@ In September, I asked two models to review my local chat logs and wrote up the f
 
 Over the following months, I started giving tighter instructions, attaching screenshots of real UI bugs, and answering design questions directly. I also moved my global agent instructions and skills into one shared repository.
 
-By November, I was regularly using different models to review each other's work. One agent implements a change, another reviews the PR diff, the first fixes the findings, and CI verifies the build. Back in June, when I wrote about multi-agent workflows, that part was mostly theory. By November, it was how I worked day to day.
+By November, I was regularly using different models to review each other's work. One agent implements a change, another reviews the PR diff, the findings get fixed, and CI verifies the build. Back in June, when I wrote about multi-agent workflows, that part was mostly theory. By November, it was how I worked day to day.
 
 My main setup for driving agents changed along the way too. I went from plain Ghostty terminal tabs to the Herdr TUI, then to the Herdr app, and now to T3 Code.
 

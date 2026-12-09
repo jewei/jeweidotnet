@@ -31,13 +31,13 @@ Here is what I take from the reviews.
 
 These are habits I can change, not fixed traits.
 
-- **I let the meaning of "done" grow.** A short "what's next?" can invite another round of improvements without asking whether the current release needs them. The agent can always suggest more useful work, even when it isn't necessary.
+- **I let the meaning of "done" grow.** A short "what's next?" can invite another round of improvements without asking whether the current release needs them. The agent can always suggest more useful work. That doesn't make it necessary.
 
 - **I let planning run after it stops helping.** One redesign conversation reached question 508. Later answers were often just "A," which was also the agent's recommended option. The agent shouldn't have produced such a long process, but I could have stopped it and asked for something usable much earlier.
 
 - **I state constraints too late.** I've had to remind an agent that an MVP is a small project maintained by one person, not a company with several teams. I've also stopped work because it was taking too much time and too many tokens. Those limits belong at the start, before they become corrections.
 
-- **I rely too much on context staying intact.** "Proceed," "fix it," and "commit and push" are efficient when the task is fresh. After a long session, a summary, or an agent handoff, they can approve assumptions I no longer share. Short instructions work fine when the decisions are already made, but they fail when decisions are missing.
+- **I rely too much on context staying intact.** "Proceed," "fix it," and "commit and push" are efficient when the task is fresh. After a long session, a summary, or an agent handoff, they can approve assumptions I no longer share. Short instructions aren't the problem. Missing decisions are.
 
 - **I don't consistently check the full production path.** In one permission incident, tests created records that deployment didn't create, so the feature passed in tests and failed in production. I checked a related repository after the fix, when that check would have been far more useful before release.
 

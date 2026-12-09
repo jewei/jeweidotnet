@@ -32,7 +32,7 @@ The app subscribes to Herdr events and can show running activity as events arriv
 
 The panel shows **Live** or **Polling**. The label's help text includes the last successful refresh and any event stream error. Settings has controls for notifications, launch at login, the terminal, and the connection.
 
-Apps opened from Finder or at login normally do not receive shell environment variables. If the app cannot find your session, set the socket path in **Settings**, then **Connection**. The repository has a [connection troubleshooting guide](https://github.com/jewei/herdr-bar/blob/main/docs/troubleshooting.md).
+Apps opened from Finder or at login normally do not receive shell environment variables. If the app cannot find your session, set the socket path in **Settings**, under **Connection**. The repository has a [connection troubleshooting guide](https://github.com/jewei/herdr-bar/blob/main/docs/troubleshooting.md).
 
 ## Install Herdr Bar
 

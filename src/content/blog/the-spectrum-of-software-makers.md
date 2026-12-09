@@ -1,6 +1,6 @@
 ---
 title: "The spectrum of software makers"
-description: "From no-code to Python to assembly language. As a software maker aspiring to build a business, what's your game plan?"
+description: "Where you sit between no-code tools and low-level languages decides how fast you launch and how far you can grow. A guide for makers building a business."
 pubDate: "2023-10-27T16:00:00.000Z"
 updatedDate: "2024-09-22T16:41:48.000Z"
 tags: ["entrepreneurship"]
@@ -34,9 +34,9 @@ The catch is similar to no-code. Paying for several connected SaaS tools eats in
 
 ## Full-stack frameworks
 
-Frameworks like Laravel for PHP, Rails for Ruby, Next.js for React, and Django for Python handle authentication, routing, and database access out of the box. You skip the boilerplate and spend your time on business logic, backed by mature libraries and communities.
+Frameworks like Laravel for PHP, Rails for Ruby, Next.js for React, and Django for Python handle authentication, routing, and database access out of the box. You skip the boilerplate, spend your time on business logic, and lean on large communities for libraries and support.
 
-You take on a steeper learning curve than no-code or WordPress, plus deployment and server maintenance, though platforms like Forge and Vercel take much of that edge off. For custom SaaS products that have outgrown off-the-shelf tools, this tier usually gives the best balance of speed and control.
+The learning curve is steeper than no-code or WordPress, and you take on deployment and server maintenance. Forge and Vercel handle much of that work. For custom SaaS products that have outgrown off-the-shelf tools, this tier usually gives the best balance of speed and control.
 
 ## High-level programming languages
 
@@ -58,4 +58,4 @@ Match the tool to the business problem, not the other way around:
 - **Building a custom SaaS product.** Use a framework like Laravel or Next.js to keep speed high without giving up control.
 - **Solving a hard performance or hardware problem.** Drop down to a high-level language without a framework, or a low-level language like Rust, only when the problem actually requires it.
 
-Know what you are good at, be honest about what your product needs, and pick the lightest layer on the spectrum that can carry the business.
+Be honest about what your product needs, then pick the lightest layer on the spectrum that can carry the business.

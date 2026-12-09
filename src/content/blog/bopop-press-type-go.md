@@ -7,9 +7,11 @@ image: ../../assets/content/bopop-press-type-go-og-image.jpg
 imageAlt: "Bopop social card with its keyboard launcher showing currency conversion, translation, and calculation results."
 ---
 
-I built a keyboard-first launcher for macOS.
+I built a launcher.
 
-Press a shortcut and a small palette appears over whatever you're doing, on any Space, even over a full-screen app. Type a few characters, hit Return, and an app opens, an answer appears, or a snippet lands on your clipboard. Then the palette gets out of the way.
+Bopop is a keyboard-first app for macOS. Press a shortcut and a small palette appears over whatever you're doing, on any Space, even over a full-screen app. Type a few characters and hit Return. An app opens, an answer appears, or a snippet lands on your clipboard. Then the palette gets out of the way.
+
+That's the whole idea: press, type, go.
 
 ![The Bopop palette showing app results ranked by usage, with filters for Apps, Files, Clipboard, Emoji, and Translate](../../assets/content/bopop-launcher.jpg)
 
@@ -32,7 +34,7 @@ It also answers small questions without opening a browser:
 
 ![Bopop converting 14:30 London time to the local time zone](../../assets/content/bopop-timezone.jpg)
 
-It also includes system commands such as `lock`, `sleep`, and `empty trash`, custom scripts exposed as searchable commands, saved snippets, keyword searches for any website, Quick Look and Reveal in Finder for file results, and a Large Type mode for displaying text across the room.
+There's more. System commands such as `lock`, `sleep`, and `empty trash` run from the palette, and your own scripts show up as searchable commands. You also get saved snippets, keyword searches for any website, Quick Look and Reveal in Finder for file results, and a Large Type mode for showing text across the room.
 
 ## Local-first, without the asterisk
 
@@ -44,7 +46,7 @@ Bopop asks for no Accessibility permission, no Full Disk Access, and no backgrou
 
 Clipboard history ignores concealed pasteboard entries, so anything copied from a password manager stays out of it.
 
-The UI is a native AppKit panel with no web view and no decorative animation.
+The UI is a native AppKit panel with no web view, no browser chrome, and no decorative animation. It should feel like part of macOS because, for the most part, it is.
 
 ## Get Bopop
 
@@ -60,4 +62,4 @@ make app
 
 Future releases ship through the in-app updater.
 
-This is v0.1.0, so the feature set is still small. If something feels off or a quick lookup you rely on is missing, [open an issue](https://github.com/jewei/bopop/issues).
+This is v0.1.0, and I kept the feature set small on purpose. If something feels off, or a quick answer you rely on is missing, [open an issue](https://github.com/jewei/bopop/issues). I'm listening.

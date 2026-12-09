@@ -86,7 +86,7 @@ alias claude-personal='CLAUDE_CONFIG_DIR=~/.claude-personal claude'
 alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 ```
 
-Add these to `~/.zshrc` or `~/.bashrc`. Run `claude-personal` and log in with your personal account, `claude-work` with your work account. Each keeps separate credentials, history, and settings, so you never collide between the two.
+Add these to `~/.zshrc` or `~/.bashrc`. Run `claude-personal` and log in with your personal account, `claude-work` with your work account. Each keeps separate credentials, history, and settings, so the two never collide.
 
 This also keeps work session history out of your personal projects, and lets each account carry its own permissions and plugins. To watch usage on both accounts at once, I use [Claude Meter](/claude-meter-v2/), which shows each account on its own card.
 
@@ -187,7 +187,7 @@ When Claude reviews its own work in the same session, it brings the same assumpt
 
 Claude briefs a few reviewer subagents, fixes the valid findings, then starts new reviewers for the next round. It stops when a round finds only nitpicks. My global CLAUDE.md asks it to report the number of rounds and the findings it rejected, so I can check its judgement.
 
-One gotcha is that you should tell the critics to read files from disk. Mine once quoted an old version of `AGENTS.md` from their context instead of the current file.
+Tell the critics to read files from disk. Mine once quoted an old version of `AGENTS.md` from their context instead of the current file.
 
 Reference: https://code.claude.com/docs/en/sub-agents
 
@@ -243,7 +243,7 @@ Reference: https://code.claude.com/docs/en/settings-reference#deniedmcpservers
 
 **Rating: ★★★☆☆.** Long tasks survive full context windows and rate limits.
 
-Long tasks hit limits when the context window fills up or the account reaches its rate limit, but I don't start over.
+Long tasks hit limits. The context window fills up, or the account reaches its rate limit. When that happens, I don't start over.
 
 The first option is a handoff note. Ask Claude to write one: the goal, what is done, what is left, the decisions made, and the branch. Paste it into a new session. A fresh session with a good handoff often works better than a long one full of old tool output.
 

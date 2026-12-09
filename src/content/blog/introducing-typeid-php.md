@@ -34,6 +34,6 @@ $productId = TypeID::fromUuid('product', $uuid);
 
 Install it with `composer require jewei/typeid-php`.
 
-To see where TypeIDs fit next to integer keys, read [Database Primary Key: Integer vs UUID vs NanoID](/database-primary-key/).
+To see where TypeIDs fit next to integer keys, read [Database primary key: integer vs UUID vs NanoID](/database-primary-key/).
 
-[![TypeID PHP (TypeID logo thumbnail)](../../assets/content/typeid-php-thumb.png "PHP implementation of TypeIDs: type-safe, K-sortable, and globally unique identifiers inspired by Stripe IDs")](https://github.com/jewei/typeid-php)
+[![The jewei/typeid-php repository on GitHub](../../assets/content/typeid-php-thumb.png "PHP implementation of TypeIDs: type-safe, K-sortable, and globally unique identifiers inspired by Stripe IDs")](https://github.com/jewei/typeid-php)

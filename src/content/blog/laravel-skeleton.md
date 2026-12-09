@@ -25,7 +25,7 @@ composer create-project jewei/laravel-skeleton
 Here is what the template configures out of the box:
 
 1. **GitHub Actions workflow.** Runs tests, static analysis, and code formatting fixes automatically.
-2. **Strict Eloquent defaults.** Turns on Eloquent strict mode by default.
+2. **Strict Eloquent defaults.** Turns on Eloquent strict mode.
 3. **Pest.** Preconfigured for architecture testing.
 4. **Faster database tests.** Uses `LazilyRefreshDatabase` instead of `RefreshDatabase`.
 5. **Stricter HTTP client.** Blocks stray outbound HTTP requests.
@@ -36,4 +36,4 @@ Here is what the template configures out of the box:
 
 Browse the source and full configuration on GitHub:
 
-[![GitHub - jewei/laravel-skeleton at jewei.net](../../assets/content/laravel-skeleton-thumb.png "Opinionated Laravel skeleton to scaffold new project configured with best practices.")](https://github.com/jewei/laravel-skeleton?ref=jewei.net)
+[![The jewei/laravel-skeleton repository on GitHub](../../assets/content/laravel-skeleton-thumb.png "Opinionated Laravel skeleton to scaffold new project configured with best practices.")](https://github.com/jewei/laravel-skeleton?ref=jewei.net)

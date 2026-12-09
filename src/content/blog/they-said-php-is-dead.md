@@ -20,11 +20,11 @@ Early PHP made it easy to mix HTML, SQL, and business logic in the same file. Pl
 
 ### PHP before 7.0 was rough
 
-PHP 4 and PHP 5 had slow runtimes, inconsistent standard library APIs, and a slow pace of language improvements. Outdated tutorials hung around search results for years and taught new developers bad habits.
+PHP 4 and PHP 5 ran slowly, had inconsistent standard library APIs, and gained modern language features at a crawl. Outdated tutorials hung around search results for years and taught new developers bad habits.
 
 The most famous takedown from that era is Eevee's 2012 post, ["PHP: A Fractal of Bad Design"](https://eev.ee/blog/2012/04/09/php-a-fractal-of-bad-design/). Around that time, dunking on PHP became the default take online, even while it kept powering millions of production sites.
 
-### WordPress took the blame onto PHP
+### PHP took the blame for WordPress
 
 WordPress runs on PHP, and its plugin and theme ecosystem carries a lot of messy code. Blaming PHP for bad WordPress plugins is like blaming a hammer for a wobbly table.
 
@@ -38,7 +38,7 @@ The PHP you write today is not the PHP from ten years ago.
 
 PHP 7.0 overhauled the engine, and every release since has pushed the language further:
 
-- **Faster execution.** PHP 7 ran 2 to 3 times faster than PHP 5, and in web benchmarks it often beats Python and Ruby on the same hardware.
+- **Faster execution.** PHP 7 ran 2 to 3 times faster than PHP 5, and in some benchmarks it beats Python and Ruby on the same hardware.
 - **Lower memory usage.** PHP 7 cut memory consumption compared to PHP 5, which matters on small servers and shared hosting.
 - **Modern language features.** PHP added scalar and return type declarations, strict typing, anonymous classes, and engine exceptions. PHP 8 added JIT compilation and union types on top of that.
 
@@ -53,18 +53,18 @@ Modern PHP tooling fixes most of the pain points critics still cite:
 - **Static analysis.** Tools like [PHPStan](https://phpstan.org/) and [Psalm](https://psalm.dev/) check types across your codebase before code reaches production.
 - **Laravel.** Laravel gives PHP a full-stack framework with clear documentation, clean conventions, and first-party tools such as Horizon for queues and Forge for server deployment.
 - **Interactive UIs without a heavy SPA.** [Livewire](https://livewire.laravel.com/) gives you reactive interfaces while keeping most of your logic on the server, similar to Hotwire or Phoenix LiveView.
-- **Composer.** Compared to NPM's dependency headaches, Composer handles dependency resolution, autoloading, and updates cleanly.
+- **Composer.** If you've fought NPM dependency errors, Composer is a relief. It handles dependency resolution, autoloading, and updates, and it just works.
 - **Desktop apps.** [NativePHP](https://nativephp.com/) even lets PHP developers build desktop applications.
 
 ### PHP in production
 
 PHP still runs a huge share of the web:
 
-- WordPress powers a massive chunk of public websites.
+- WordPress, which runs over 40% of the web, is built on PHP.
 - Facebook started on PHP and still runs Hack, its compiled dialect.
 - Slack, Mailchimp, and Wikipedia all run PHP in production.
 
-According to W3Techs in 2024, PHP powers about 77.6% of all websites whose server-side language is known. That is not what a dead language looks like.
+According to [W3Techs](https://w3techs.com/technologies/details/pl-php) in 2024, PHP powers about 77.6% of all websites whose server-side language is known. That is not what a dead language looks like.
 
 ---
 
