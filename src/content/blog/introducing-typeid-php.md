@@ -1,5 +1,5 @@
 ---
-title: "TypeID PHP: Type-Safe, Sortable IDs for PHP"
+title: "TypeID PHP: type-safe, sortable IDs for PHP"
 description: "A PHP library for TypeIDs: UUIDv7 with a type prefix, like user_01h455vb4pex5vsknk084sn02q. Sortable, URL-safe, and one composer require away."
 image: ../../assets/projects/typeid-php.webp
 imageAlt: "TypeID for PHP cover with UserId and OrderId classes and identifier generation code."
@@ -8,20 +8,20 @@ updatedDate: "2026-05-31T15:36:55.000Z"
 tags: ["open-source"]
 ---
 
-> Update (May 2026): v1.1 has been released! The minimum supported PHP version is now 8.4, and all tests fully pass against the official specification.
+> Update, May 2026: v1.1 is out. It requires PHP 8.4 or newer, and the test suite passes the official TypeID specification.
 
-TypeID PHP brings type-safe, globally unique identifiers to your PHP projects. This library implements TypeIDs - an elegant extension of UUIDv7 that adds descriptive type prefixes to identifiers.
+I built TypeID PHP to bring TypeIDs to PHP projects. A TypeID is a UUIDv7 with a type prefix attached, so every identifier carries the kind of record it points to.
 
-Instead of working with opaque UUIDs like *01890a5d-ac96-774b-bcce-b302099a8057*, you get human-readable IDs like *user_01h455vb4pex5vsknk084sn02q* that instantly communicate their purpose.
+Instead of an opaque UUID like `01890a5d-ac96-774b-bcce-b302099a8057`, you get `user_01h455vb4pex5vsknk084sn02q`. You can tell what entity an ID belongs to on sight.
 
-## Why Use TypeID?
+## Why use TypeID?
 
-- Type Safety: Prevent errors by distinguishing between different entity types
-- Intuitive Debugging: Immediately identify what an ID represents
-- Database Performance: K-sortable for better index locality
-- Space Efficiency: URL-safe base32 encoding (26 characters vs 36 for UUIDs)
+- **Type safety.** Checking the prefix stops you from passing a product ID where a user ID belongs.
+- **Easier debugging.** Logs and bug reports show `user_` or `product_` instead of an anonymous string.
+- **Sortable indexes.** Because the suffix is a UUIDv7, new IDs sort in creation order for better database index locality.
+- **Shorter strings.** The base32 suffix is URL-safe and 26 characters long, compared to 36 for a standard UUID.
 
-## Quick Example
+## Quick example
 
 ```php
 // Generate a user ID
@@ -32,8 +32,8 @@ $userId = TypeID::generate('user');
 $productId = TypeID::fromUuid('product', $uuid);
 ```
 
-TypeID PHP integrates seamlessly with existing systems while enhancing readability and safety. Install today with *`composer require jewei/typeid-php`* and bring more clarity to your identifiers.
+Install it with `composer require jewei/typeid-php`.
 
-To see where TypeIDs fit next to integer keys, read [Database Primary Key: Integer vs UUID vs NanoID](/database-primary-key/).
+To see where TypeIDs fit next to integer keys, read [Database primary key: integer vs UUID vs NanoID](/database-primary-key/).
 
-[![TypeID PHP (TypeID logo thumbnail)](../../assets/content/typeid-php-thumb.png "PHP implementation of TypeIDs: type-safe, K-sortable, and globally unique identifiers inspired by Stripe IDs")](https://github.com/jewei/typeid-php)
+[![The jewei/typeid-php repository on GitHub](../../assets/content/typeid-php-thumb.png "PHP implementation of TypeIDs: type-safe, K-sortable, and globally unique identifiers inspired by Stripe IDs")](https://github.com/jewei/typeid-php)

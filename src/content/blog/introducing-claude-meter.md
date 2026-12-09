@@ -1,5 +1,5 @@
 ---
-title: "Meet Claude Meter: Know Your Claude Usage at a Glance"
+title: "Meet Claude Meter: know your Claude usage at a glance"
 description: "I wanted to see my Claude Code usage before hitting the wall, so I built a macOS menu bar app. Picking the data source mattered more than the parser."
 image: ../../assets/content/claude-meter.jpg
 imageAlt: "Claude Meter social card with current-session and weekly Claude usage meters."
@@ -7,77 +7,68 @@ pubDate: "2026-06-24T00:00:00.000Z"
 tags: ["ai", "macos", "swift"]
 ---
 
-> Update: [Version 2.0 is here](https://jewei.net/claude-meter-v2) — a complete redesign that’s still free and open source for macOS, featuring a refreshed menu bar experience. [Download Claude Meter 2.0 📦](https://github.com/jewei/claude-meter/releases/download/v2.0/ClaudeMeter-2.0.dmg)
+> Update: [Version 2.0 is out](/claude-meter-v2/) with a redesigned popover and per-account cards. It's still free and open source for macOS. [Download Claude Meter 2.0](https://github.com/jewei/claude-meter/releases/download/v2.0/ClaudeMeter-2.0.dmg).
 
 ![Developers in tokens quota anxiety](../../assets/content/developers-in-tokens-quota-anxiety.jpg)
 
-If you live in Claude Code, you know the feeling: you are deep in flow, shipping changes, and then — _rate limit_. The five-hour window you forgot you were burning through. The weekly cap you did not realize you were approaching. You context-switch to check your usage, lose your thread, and the momentum is gone.
+If you live in Claude Code, you know the feeling. You're deep in a task, shipping changes, and then you hit a rate limit. It's the five-hour window you forgot you were burning through, or the weekly cap you didn't see coming. You switch away to check your usage, lose your thread, and the momentum is gone.
 
-**Claude Meter** puts that information where it belongs: quietly in your menu bar, always one glance away.
+I built **Claude Meter** to put those numbers in the macOS menu bar so I can see where I stand before I hit the wall.
 
 > Download the latest `.dmg` installer from releases. <a href="https://github.com/jewei/claude-meter" target="_blank" rel="noopener noreferrer" class="button"> <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"> <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path> </svg>
 > jewei/claude-meter</a>
 
-## What it does
+## What it shows
 
-Claude Meter is a tiny macOS menu bar app that shows your Claude usage in real time:
+Claude Meter is a small macOS menu bar app that tracks two numbers in real time:
 
-- **Current Session** — how much of your rolling five-hour window you have used, and when it resets.
-- **This Week** — your weekly usage across all models, with the reset date.
+- **Current Session.** How much of your rolling five-hour window you've used, and when it resets.
+- **This Week.** Your weekly usage across all models, with the reset date.
 
-Color-coded progress bars move from calm to amber to red as you approach your limits, so you can see trouble coming before it interrupts you. Optional notifications give you a heads-up when you cross your warning or critical threshold — no surprises mid-task.
+Progress bars change from green to amber to red as you get close to a limit. Optional notifications fire when you cross your warning or critical threshold.
 
 ![Claude Meter popover showing Current Session and This Week usage](../../assets/content/claude-meter-main.jpg)
 
-## It just works with Claude Code
+## No API keys or setup
 
-Here is the part we are most proud of: **no API keys, no tokens, no setup.**
+This is the part I'm most proud of: no API keys, no tokens, no setup.
 
-Claude Code already knows your usage. It receives that information on every request and renders it in the statusline. Claude Meter taps into the same stream. On first launch, it installs a tiny, transparent bridge into your Claude Code statusline configuration that captures the usage payload and hands it to the meter.
+Claude Code already receives your usage on every request and renders it in its statusline. On first launch, Claude Meter installs a small bridge into your Claude Code statusline configuration that copies that usage payload to the app.
 
-Your existing statusline keeps working exactly as before. The bridge simply rides along.
+Your existing statusline keeps working as before. Open Claude Meter, and your numbers are already there.
 
-The result: open the app, and your real numbers are already there.
-
-For users who want them, Claude Meter also supports optional fallback data sources: the Anthropic OAuth usage API, using the credentials Claude Code already stores, and the claude.ai usage API. But for most people, the zero-config statusline path is all they will ever need.
+If you need a fallback, Claude Meter also supports the Anthropic OAuth usage API, using the credentials Claude Code already stores, and the claude.ai usage API. For most people, the statusline bridge is enough.
 
 ![Claude Meter settings and data source panel](../../assets/content/claude-meter-settings-data-source.jpg)
 
-## Built for the way you actually work
+## Handling multiple sessions and idle time
 
-Most of us do not run one Claude Code window. We run _several_ — a session per project, scattered across the day. Claude Meter is built for that reality.
+Most of us run several Claude Code sessions at once across different projects. Each open session caches usage from the last time it talked to the API, so those snapshots sit at slightly different timestamps. Claude Meter reads all of them and picks the freshest reading for each window, rather than displaying whichever session happened to write last.
 
-Every open session reports its own snapshot, and each one caches usage from the last time _it_ talked to the API. That means they can all be at slightly different points in time. Claude Meter reads them all and merges them intelligently, picking the freshest reading for each window so the number you see is actually current — not just whichever session happened to update last.
+It also accounts for idle time. Because Claude's limits are rolling windows, an expired five-hour window resets to zero. Leave your Mac overnight and come back, and Claude Meter shows **0%** instead of yesterday's stale percentage.
 
-It is also honest about idle time. Claude’s limits are _rolling_ windows, so when a five-hour window expires, your usage genuinely resets to zero. Leave your machine overnight and come back, and Claude Meter shows **0%** — full capacity, ready to go — instead of clinging to last night’s stale number.
+## Other details
 
-## More than the menu bar
-
-- **Widget** — drop a Claude Meter widget on your desktop or in Notification Center for an always-on view.
-- **Thresholds you control** — set your own warning and critical percentages.
-- **Notifications** — optional, threshold-based, and never noisy.
-- **Launch at login** — set it once and forget it.
-- **Auto-updates** — built in, so you always have the latest version.
+- **Widget.** Add a Claude Meter widget to your desktop or Notification Center.
+- **Custom thresholds.** Set your own warning and critical percentages.
+- **Notifications.** Trigger alerts only when you cross those thresholds.
+- **Launch at login and auto-updates.** Install once and stay current.
 
 ![Claude Meter settings and notifications panel](../../assets/content/claude-meter-settings-notifications.jpg)
 
-## Private by design
+## Local-first and private
 
-Your usage data is yours. Claude Meter is local-first: it reads what is already on your Mac and keeps it there. Session keys and tokens are stored in the macOS Keychain and **never logged**.
+Claude Meter reads data that is already on your Mac and keeps it there. Session keys and tokens stay in the macOS Keychain and are never logged.
 
-The built-in diagnostics tool sanitizes everything — email addresses, home directory paths, session identifiers — before anything is copied or shown, so you can share a bug report without sharing your life.
-
-## Free and open source
-
-Claude Meter is free, and the source is on GitHub. Browse it, file an issue, or send a pull request:
+The built-in diagnostics tool strips email addresses, home directory paths, and session identifiers before anything is copied or shown, so you can share a bug report without sharing your life.
 
 ## Get it
 
-Download Claude Meter 1.0, drop it in your Applications folder, and launch it. If you use Claude Code, you are already set up — your numbers will be waiting in the menu bar.
+Download Claude Meter 1.0, move it to Applications, and open it. If you use Claude Code, your usage shows up right away.
 
-Stop guessing where you stand. Start seeing it.
+The source is on [GitHub](https://github.com/jewei/claude-meter), where you can open an issue or send a pull request.
 
-[![Claude Meter GitHub](../../assets/content/claude-meter-github.jpg "Claude Meter - A free, open-source macOS menu bar app")](https://github.com/jewei/claude-meter)
+[![Claude Meter GitHub](../../assets/content/claude-meter-github.jpg "Claude Meter: a free, open-source macOS menu bar app")](https://github.com/jewei/claude-meter)
 
 ---
 

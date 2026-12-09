@@ -119,7 +119,7 @@ describe('agent-readable output', () => {
   test('article Markdown keeps code fences with language and filename, and GFM tables', () => {
     const markdown = read('database-primary-key/index.md');
     expect(markdown).toContain('```sql title="schema-mysql.sql"');
-    expect(markdown).toMatch(/\| Feature \| Big Integers \| UUIDv7 \| nanoid \|\n\| --- \|/);
+    expect(markdown).toMatch(/\| Feature \| Big Integers \| UUIDv7 \| NanoID \|\n\| --- \|/);
     expect(markdown).not.toContain('<table');
     expect(markdown).not.toMatch(/Copy\b.*code/);
   });
@@ -127,7 +127,7 @@ describe('agent-readable output', () => {
   test('index Markdown lists posts as one-line links', () => {
     const markdown = read('blog/index.md');
     expect(markdown).toMatch(
-      /^- \[Database Primary Key: Integer vs UUID vs NanoID\]\(\/database-primary-key\/\) — Sep 1, 2022\. /m,
+      /^- \[Database primary key: integer vs UUID vs NanoID\]\(\/database-primary-key\/\) — Sep 1, 2022\. /m,
     );
   });
 

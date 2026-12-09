@@ -1,93 +1,49 @@
 ---
-title: "How to Scale a System to Millions of Users"
-description: "From one server to millions of users: stateless web servers, load balancers, read replicas, caching, and a CDN, plus why DigitalOcean is usually enough."
+title: "How to scale a system to millions of users"
+description: "How to scale from one server to millions of users with stateless web tiers, load balancers, read replicas, caching, and a CDN, and why you rarely need AWS."
 pubDate: "2022-11-10T16:00:00.000Z"
 updatedDate: "2024-09-22T16:25:01.000Z"
 tags: ["system-design", "infrastructure"]
 ---
 
-## Designing a Scalable System to Support Millions of Users
+Most web apps start on a single server, and they should. When traffic grows past what one machine can handle, you do not need a complex cloud stack right away. You split the system into stateless pieces, add caching and queues where the load hurts first, and keep your hosting bill small for as long as possible.
 
-So, you're wondering how to design a system that can scale to support millions of users? What challenges will you face when scaling up, and what are the latest technologies available? Let's explore.
+## Where a single server breaks down
 
-### The Single Server Setup: Where It All Begins
+A new project usually runs everything on one machine: application code, static files, and the database. That works well for a small number of users, until three limits show up:
 
-Typically, new projects start with a **single server setup**, where the web server hosts everything: source code, static assets like media files, and the database—everything running on one instance.
+- **Single point of failure.** If that server goes down, the whole product goes down with it.
+- **Hardware ceiling.** CPU, memory, disk I/O, and bandwidth cap out on one box.
+- **Database contention.** As tables grow, queries compete with web requests for the same resources and response times climb.
 
-While this might be fine for a **small number of users**, as traffic grows, several constraints and single points of failure emerge:
+Once you hit those limits, break the server apart so each layer can scale on its own.
 
-- If the server goes down, the entire system goes down. You lose all functionality.
-- Limited scaling: CPU, memory, disk I/O, and bandwidth limitations make it impossible to handle large traffic.
-- Slow response times: As data grows, querying a single database becomes slower.
+## The pieces of a scalable architecture
 
-Now that we've seen the limitations, let's talk about how to break down this monolithic setup to scale it horizontally and improve reliability.
+1. **Stateless web tier.** Keep user sessions and uploaded files off your web servers so you can add or remove instances without sticky sessions. Store sessions in a shared store like Redis or a session database, and put uploaded images, videos, and documents in S3-compatible object storage such as DigitalOcean Spaces.
+2. **Load balancer.** Put HAProxy or Nginx in front of your web servers to spread traffic across the pool. That lets you swap or add web servers without downtime.
+3. **Database read replicas.** In MySQL or PostgreSQL, send all writes to the primary database and route read queries to one or more read replicas. That takes read pressure off the primary when your app is read-heavy.
+4. **Caching and NoSQL storage.** Put Redis or Memcached in front of frequently read data such as sessions, API responses, and product details. Use a NoSQL database like MongoDB or Cassandra only when you have unstructured data, such as messages or logs, that does not fit a relational schema.
+5. **Content delivery network.** Serve static assets like CSS, JavaScript, images, and video through a CDN such as Cloudflare, Fastly, or DigitalOcean's CDN. Edge servers sit closer to users, which cuts latency and takes static traffic off your origin servers.
+6. **Message queues for background work.** Move slow jobs like video encoding or image processing out of the request cycle with RabbitMQ, Apache Kafka, or AWS SQS. Your web servers return a fast response while workers finish the slow work in the background.
+7. **Centralized logging and monitoring.** Aggregate server logs in one place with the ELK stack, Fluentd, or Loki. Track server metrics like CPU load, memory, and disk I/O with Prometheus and Grafana, and track business metrics like user growth and revenue with an open-source analytics tool such as PostHog.
 
-## Let’s Build a Scalable Architecture
+## When to add an API gateway
 
-Here’s what a modern, scalable architecture could look like:
+If your system grows into multiple services, put an API gateway such as Kong, Tyk, or Nginx+ in front of them. It acts as a single entry point that handles routing, rate limiting, authentication, and load balancing across microservices.
 
-### Key Components for Scaling:
+## Why I skip AWS early on
 
-1.  **Stateless Web Tier**:  
-    Your web layer must be **stateless** so it can scale horizontally without any session affinity (i.e., "sticky sessions"). Simply put, your web servers won’t store user sessions or files directly on them.
-    - **User Sessions**: Move session management to a shared storage system, such as **Redis** or a dedicated session database. This enables instant scaling by adding more stateless servers behind a load balancer.
-    - **User Files**: Store uploaded user files (images, videos, documents) in a **shared storage** solution such as **S3-compatible storage** (e.g., DigitalOcean Spaces) or other object storage services.
-2.  **Load Balancer**:  
-    Add a **load balancer** to distribute incoming traffic evenly to a pool of stateless web servers. This ensures that you can add or remove web servers without downtime.
-    - Software like **HAProxy** or **Nginx** can handle this efficiently.
-3.  **Database Replication with Master-Slave Setup**:  
-    In this model: Modern databases support **read replicas**: if you're using MySQL or PostgreSQL, you can leverage replication features to offload reads to replicas.
-    - The **Master database** handles all **write operations**.
-    - Multiple **Slave databases** are used for **read operations**, offloading the reading queries from the Master and balancing the load, making your application more scalable for read-heavy tasks.
-4.  **NoSQL Solutions for Caching & Non-Relational Storage**:  
-    When dealing with data-intensive operations, caching is essential for performance.
-    - Use solutions like **Redis** or **Memcached** to cache frequently accessed data (e.g., session data, API responses, or product details).
-    - Use a **NoSQL database** (e.g., **MongoDB**, **Cassandra**) to store unstructured data or implement features like user messages or logs that don’t need a strict relational schema.
-5.  **Leveraging CDN for Static Content**:  
-    Use a **Content Delivery Network (CDN)** to serve static files (CSS, JS, images, videos, etc.) from edge servers located closest to your users. This drastically reduces latency and server load.
-    - Solutions like **Cloudflare**, **Fastly**, or **DigitalOcean's CDN** can cache and serve your static content, improving performance.
-6.  **Asynchronous Tasks with Message Queues**:  
-    Offload heavy, time-consuming tasks (such as video encoding or image processing) to **background services** using message queues like **RabbitMQ**, **Apache Kafka**, or **AWS SQS** (though we’ll focus more on non-AWS alternatives).
-    - This allows your web servers to return a response to users quickly while handling processing tasks asynchronously in the background.
-7.  **Centralized Logging & Monitoring**:  
-    Send **logs and metrics** to specialized systems that can aggregate and allow you to easily monitor your system health and performance:
-    - **Log Management**: Use centralized logging tools such as **ELK Stack** (ElasticSearch, Logstash, and Kibana), **Fluentd**, or **Loki** to aggregate logs from all servers for a single pane of glass.
-    - **System Metrics**: Tools like **Prometheus** and **Grafana** can gather and visualize server metrics (CPU load, memory usage, disk I/O, etc.).
-    - **Business Metrics**: Use tools that track business-specific KPIs like **user growth**, **revenue**, and others. Open-source event tracking platforms such as **PostHog** might be preferred for fine-tuned analytics based on business metrics.
+Many teams default to AWS the moment they think about scale. Having seen AWS bills climb fast as traffic grows, I no longer recommend it for startups or small businesses, especially when you have under 100,000 users.
 
-## Not Enough Power? Enter the API Gateway
+DigitalOcean covers the same ground for much less:
 
-Another powerful tool in large architectures is an **API Gateway**, which acts as a **central entry point** to route specific API requests to proper microservices.
+- **Cheap starting point.** When you have zero users or a few thousand, a $5 per month Droplet is plenty, and ridiculously cheap. As traffic grows, a $20 per month Droplet can handle tens of thousands of users, well up toward 100,000 users, without an unpredictable bill.
+- **Same scaling tools.** DigitalOcean includes block storage, S3-compatible object storage through Spaces, a CDN, and load balancers, for far less than AWS, GCP, or Azure charge.
+- **Less ops overhead.** Pricing is predictable, deployments are straightforward, and 1-Click Apps cover common services quickly.
 
-API Gateways like **Kong**, **Tyk**, or **Nginx+** reside in front of your system and offer great flexibility with features such as routing, rate-limiting, authentication, and even load balancing.
-
-## Why I Don’t Use AWS: The Cost Factor
-
-Many people instantly think of **AWS** when building scalable systems, but having seen its cost skyrocket as traffic grows, I no longer advocate relying on AWS for startups or small businesses—**especially if you have less than 100,000 users**.
-
-Here’s an alternative that I've found works just as well if not better: **DigitalOcean**.
-
-- **Affordable Pricing for Early Growth**: For businesses starting out with 0 users or just a few thousand, a **$5/month Droplet** on DigitalOcean is more than enough. As you scale, a **$20/month Droplet** can support substantial traffic (tens of thousands of users) without breaking the bank.
-- **Easy Horizontal Scaling**: With **block storage**, **object storage**, **CDN**, and **load balancers**, DigitalOcean provides everything you need to build a scalable architecture—without the excessive cost overhead we often see with AWS, GCP, or Azure.
-- **Simple Management**: DigitalOcean offers an easy-to-use interface, predictable pricing, straightforward deployments, and even 1-Click Apps for quick scalability. Plus, **spaces** provide the same benefits of S3-compatible object storage for a fraction of the AWS pricing.
-
-### Economics Matter
-
-For projects and businesses still finding their footing, **forget the expensive cloud** service providers. A **$5 DigitalOcean droplet** is ridiculously cheap and efficient enough for most startups. If you’re lucky enough to grow, you might scale that to a **$20 setup** which could easily handle **<100k users**.
-
-So, why pay more than you have to?
-
-## Closing Thoughts
-
-- **Start small** with a single Droplet and scale as needed.
-- Keep your web tier stateless for easy horizontal scaling.
-- Use smart caching, CDN, and background processing through message queues.
-- **Master/Slave database setups** can help you efficiently manage reads and writes on large datasets.
-
-If you need more than this, upgrade your hardware gradually on **DigitalOcean** before considering expensive cloud providers. In most cases, **you won’t need AWS**—a **DigitalOcean Droplet** can serve you well beyond your growth expectations.
-
-**Focus on smart architecture** and let the economics work to your advantage!
+Start with a single Droplet, keep your web tier stateless, and upgrade hardware or add components only when traffic demands it. Most teams never need AWS at the start, and there is no reason to pay for it before you have to.
 
 ---
 
-**Update**: FFS, [Hetzner](https://hetzner.cloud/?ref=wlxKwWbpL21C) is half the price of DO and now it supports a Singapore region.
+Update. FFS, [Hetzner](https://hetzner.cloud/?ref=wlxKwWbpL21C) is half the price of DigitalOcean and now it supports a Singapore region.

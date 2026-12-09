@@ -9,7 +9,7 @@ image: ../../assets/content/introducing-tinydash-og-image.jpg
 imageAlt: "The TinyDash icon, name, and tagline next to the launcher with apps on the left and clock, weather, and focus timer widgets on the right"
 ---
 
-TinyDash is a keyboard-first launcher for macOS, Windows, and Linux. It is the successor to [Bopop](/bopop-press-type-go/), my macOS-only launcher.
+TinyDash is a keyboard-first launcher for macOS, Windows, and Linux. It's the successor to [Bopop](/bopop-press-type-go/), my macOS-only launcher.
 
 Press Control+Shift+Space, type a few letters, press Enter. An app opens, a file opens, or an answer lands on your clipboard, and the window gets out of the way.
 
@@ -47,14 +47,14 @@ It also answers small questions as you type:
 
 ## The dashboard part
 
-The name means "tiny dashboard". When the search is empty, the right side shows widgets instead of details. You choose which ones in Settings > Widgets:
+The name means "tiny dashboard". When the search is empty, the right side shows widgets instead of details. You choose which ones in the Widgets tab in Settings:
 
 - Clocks for your city and up to three more
 - Free space on your disk, with a warning below 10%
-- One scratch note (Mod+J)
-- A Pomodoro focus timer with a notification at the end of each session and break (Mod+P)
+- One scratch note, opened with Mod+J
+- A Pomodoro focus timer with a notification at the end of each session and break, opened with Mod+P
 - The weather for one city
-- A card for what you copied, when it is a color, a Unix time, or JSON
+- A card for what you copied, when it's a color, a Unix time, or JSON
 
 Type one letter, and the widgets give way to your results.
 
@@ -65,15 +65,15 @@ Type one letter, and the widgets give way to your results.
 - **Aliases.** Give any app, file, snippet, quicklink, emoji, or command a short alias, such as `vsc`, with Add Alias in its actions. Type the alias, and that result comes first.
 - **Calculator history.** Copy an answer, and TinyDash keeps it. Type `=` to see past results, or `= cm` to find one.
 - **Snippets take text.** A snippet with `{query}` uses what you type after its keyword: `hi Sam` copies `Hello Sam,`.
-- **More system commands:** Open Trash, Sleep Displays, Toggle Dark Mode, and Make Clipboard Plain Text.
-- **More ways to install:** Homebrew on macOS, and an `.rpm` package and an AppImage on Linux.
+- **More system commands.** You can now run Open Trash, Sleep Displays, Toggle Dark Mode, and Make Clipboard Plain Text.
+- **More ways to install.** TinyDash now ships via Homebrew on macOS, and as an `.rpm` package or AppImage on Linux.
 
 Versions 0.6.1 and 0.6.2 fix many small bugs. The [changelog](https://github.com/jewei/tinydash/blob/main/CHANGELOG.md) lists them all.
 
 ## New in 0.5.0
 
-- **Spotlight file search on macOS.** Turn on "Also search with Spotlight" in Settings > Files, and the Files tab also finds names anywhere in your home folder. Your own folders answer first; Spotlight results follow.
-- **Hide a result.** "Hide from Results" removes a helper app or an old file from search for good. Settings > Search shows it again.
+- **Spotlight file search on macOS.** Turn on "Also search with Spotlight" in the Files tab in Settings, and the Files tab also finds names anywhere in your home folder. Your own folders answer first; Spotlight results follow.
+- **Hide a result.** "Hide from Results" removes a helper app or an old file from search for good. The Search tab in Settings lets you bring it back.
 - **Right-click** a result to see its actions, the same menu as Mod+K.
 - **A "Copied" message** confirms each copy after the launcher hides. It never takes focus from the app you return to.
 - **Currency rates are off** until you turn them on. A currency query asks first.
@@ -106,7 +106,7 @@ brew install jewei/tap/tinydash
 
 On macOS and Windows, TinyDash updates itself when you choose Install and Restart.
 
-It is built with Rust, Tauri, and SolidJS. To build it yourself:
+TinyDash is built with Rust, Tauri, and SolidJS. To build it yourself:
 
 ```sh
 git clone https://github.com/jewei/tinydash

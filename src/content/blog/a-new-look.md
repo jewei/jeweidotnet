@@ -9,7 +9,7 @@ I changed the theme of this blog. The old design had thick borders, bright green
 
 The new design takes its cues from a printed journal. Newsreader is the serif font for headings and articles. Thin lines separate sections, and a pale background replaces the cream one. Green stays, but mostly in links and small details. The familiar `jewei.toString()` now sits at the top of every page.
 
-The home page has changed too. Selected projects now come before the posts, with previews and direct links to the code and downloads. Pinned posts and recent writing use plain rows. The [projects page](/projects/) gives the things I build a place of their own.
+The home page changed too. Selected projects now come before the posts, with previews and direct links to the code and downloads. Pinned posts and recent writing use plain rows. The [projects page](/projects/) gives the things I build a place of their own.
 
 Open any screenshot to see it at full size.
 
@@ -27,7 +27,7 @@ Open any screenshot to see it at full size.
   <figcaption>Home page after. Project previews come first, with pinned posts and recent writing below.</figcaption>
 </figure>
 
-Articles now show a short description below the title, with related posts at the end. The [about page](/about/) and [résumé](/resume/) use the same fonts and colours. The large footer has become a short sign-off.
+Articles now show a short description below the title, with related posts at the end. The [about page](/about/) and [résumé](/resume/) use the same fonts and colours. I replaced the large footer with a short sign-off.
 
 Here is the same [Uppa post](/uppa/) in both designs.
 

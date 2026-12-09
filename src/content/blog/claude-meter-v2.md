@@ -1,5 +1,5 @@
 ---
-title: "Claude Meter 2.0: Your Claude Usage, Now With Energy"
+title: "Claude Meter 2.0: your Claude usage as energy"
 description: "Claude Meter 2.0 shows your Claude usage as the energy you have left, with a card per account and settings to make it yours. Free and open source for macOS."
 image: ../../assets/content/claude-meter-v2.jpg
 imageAlt: "Claude Meter 2.0 social card with energy levels for personal, team, and family Claude accounts."
@@ -7,69 +7,69 @@ pubDate: "2026-06-26T00:00:00.000Z"
 tags: ["ai", "macos", "swift"]
 ---
 
-When we [introduced **Claude Meter**](/introducing-claude-meter/), it had one job: never let a _rate limit_ blindside you again. It put your Claude usage up in the menu bar so you could stay in flow instead of digging through dashboards. That job hasn't changed.
+When I [released Claude Meter](/introducing-claude-meter/), it had one job: put your Claude usage in the macOS menu bar so a rate limit wouldn't catch you mid-task. That job hasn't changed.
 
-But the popover behind that little percentage? It was a tidy spreadsheet — gray bars, gray numbers, very Correct, very forgettable. So for 2.0 we rebuilt the whole thing around a single reframe: you're not watching a quota drain. You've got **energy**, and you're spending it. ⚡
+But the popover behind that number was a tidy spreadsheet of gray bars and gray numbers. Very Correct, very forgettable. For 2.0, I rebuilt the interface around a different framing. Instead of watching a quota climb toward 100%, you see the energy you have left and spend it down.
 
 ![Two Claude Meter popovers side by side in the new style.](../../assets/content/claude-meter-2-display-types.jpg)
 
-## New here? The 30-second version
+## The short version
 
-Claude Meter is a free, open-source macOS menu bar app that shows how much of your Claude usage you have left — your 5-hour session window and your weekly limits — right next to the clock. It reads the same data Claude Code already writes to your Mac, so there's nothing to configure and nothing leaves your laptop. (The original story lives over in [Introducing Claude Meter](https://jewei.net/introducing-claude-meter/).)
+Claude Meter is a free, open-source macOS menu bar app that shows your 5-hour session window and weekly Claude limits right next to the clock. It reads the usage data Claude Code already writes to your Mac, so there's nothing to configure and nothing leaves your machine. The original write-up is in [Meet Claude Meter](/introducing-claude-meter/).
 
-Everything below is what's new in 2.0.
+Everything below is new in 2.0.
 
 ![A close-up of the macOS menu bar showing the Claude Meter icon among other icons near the clock](../../assets/content/claude-meter-2-menubar.jpg)
 
-## Your usage is energy now
+## Usage as remaining energy
 
-Open the popover and you get a one-line read on how you're doing — _"You're cruising,"_ _"Pace yourself,"_ _"Almost tapped out"_ — and then a card for each account.
+Open the popover and you get a one-line status, such as "You're cruising", "Pace yourself", or "Almost tapped out", followed by a card for each account.
 
-The real shift is the framing. Instead of "84% used" creeping toward a wall, Claude Meter now shows the **energy you have left**, and the rings (or bars) _deplete_ as you work. Green when you're flush, amber when you should ease off, red when you're nearly dry. Same numbers underneath — friendlier mental model. A glance tells you whether to keep shipping or go _touch grass_ for a bit while the window refills.
+Instead of "84% used" creeping up, the rings or bars deplete as you work. They turn from green to amber to red as your window runs dry. The underlying numbers are identical, but reading what is left makes it faster to decide whether to keep shipping or go touch grass until the window refills.
 
-Prefer the classic "% used, filling up" view? It's a one-tap setting — more on that in a moment.
+If you prefer the classic "% used" view, you can switch back in one click.
 
-## A card for every account
+## A card for each account
 
-If you run more than one Claude account — a personal one, a work one, a team seat — you already know the annoying part: rate limits are **per account**, and most tools mash them into one meaningless average. Claude Meter never has, and in 2.0 each account gets its own energy card: its own rings, its 5-hour and weekly windows, its own reset countdowns.
+If you use more than one Claude account, such as a personal seat and a work seat, rate limits apply per account. Merging them into one average hides which account is actually close to a cap. In 2.0, each account gets its own card with its own rings, 5-hour and weekly windows, and reset countdowns.
 
-You can make them _yours_, too:
+You can also customize each card:
 
-- **Name them.** "Default" becomes "Personal," "claude-work" becomes "Work."
-- **Tag the plan.** A little **Pro** / **Max** / **Team** badge per account, so you always know which seat you're looking at.
+- **Name them.** Turn "Default" into "Personal" or "claude-work" into "Work".
+- **Tag the plan.** Add a Pro, Max, or Team badge so you can tell seats apart at a glance.
 
 ![Per-account view](../../assets/content/claude-meter-2-multi-accounts.jpg)
 
-## Make it yours
+## Display settings
 
-Not everyone reads usage the same way, so 2.0 adds an **Appearance** tab with three switches:
+Version 2.0 adds an **Appearance** tab with three options:
 
-- **Rings or bars.** Circular activity rings, or chunky horizontal energy bars — whichever you read faster.
-- **Energy left or usage.** Keep the playful "energy remaining" view, or flip every ring, bar, and number back to classic "% used."
-- **Menu bar follows.** By default the menu bar shows whichever account is _nearest_ its limit. Pin it to one specific account instead, and that's the number you'll always see.
+- **Rings or bars.** Pick circular activity rings or horizontal energy bars.
+- **Energy left or usage.** Keep the remaining-energy view or switch every ring, bar, and number back to "% used".
+- **Menu bar follows.** By default, the menu bar tracks whichever account is nearest its limit. You can pin it to one specific account instead.
 
 ![Customization](../../assets/content/claude-meter-2-appearance.jpg)
 
-## Still quietly looking out for you
+## What else is in 2.0
 
-The new coat of paint didn't cost the substance:
+The rest of the app got updated to match:
 
-- **Notifications that speak human.** A nudge when a window runs low (_"Running low ⚡ — maybe touch grass? 🌱"_), and a little celebration when it refills (_"You're refueled! 🎉"_).
-- **A desktop widget**, redesigned to match — depleting energy rings, light and dark.
-- **Zero-config, still.** It rides Claude Code's status line; install it and it just works.
-- **Private by design.** Your usage is read from files already on your Mac — no middleman server, no account, no telemetry.
+- **Notifications.** A window running low sends a nudge that reads "Running low ⚡ — maybe touch grass? 🌱", and a refill sends "You're refueled! 🎉".
+- **Desktop widget.** The widget now uses the same depleting energy rings in light and dark mode.
+- **Zero-config setup.** Claude Meter still reads from Claude Code's status line, so installing it is all you need to do.
+- **Local-only data.** Usage comes from files already on your Mac, with no middleman server, no account, and no telemetry.
+- **Cursor support.** If you also use Cursor, you can opt in to a separate Cursor card.
 
-(And if you live in Cursor too, it gets its own card — opt-in.)
+## Built with Claude
 
-## Designed with Claude, for Claude users
+Version 2.0 started as a mockup in Claude's design tool and was built almost end to end with Claude Code. An app for Claude users, polished by Claude itself.
 
-One aside we can't resist: 2.0's look started as a design in Claude's design tool and was built, almost end to end, with Claude Code. An app for Claude users, polished by Claude itself. It felt right.
+## Download
 
-## Free, open source, and a click away
+Claude Meter 2.0 is free, open source, signed, and notarized for macOS 14 and later. Existing installs update automatically.
 
-Claude Meter 2.0 is **free and open source**, signed and notarized — and if you're already running it, it'll update itself.
+- [Download Claude Meter 2.0](https://github.com/jewei/claude-meter/releases/latest)
+- [Source code and issues on GitHub](https://github.com/jewei/claude-meter)
+- [Sponsor the project](https://github.com/sponsors/jewei)
 
-- ⬇️ **[Download Claude Meter 2.0](https://github.com/jewei/claude-meter/releases/latest)** (macOS 14+)
-- ⭐ **[Star it on GitHub](https://github.com/jewei/claude-meter)** — issues and PRs welcome.
-
-If it saves you from one more _rate limit_ ambush, that's the whole point. And if you'd like to keep it caffeinated, [sponsoring the project](https://github.com/sponsors/jewei) is the kindest way to say thanks. ⚡
+If it saves you from one more rate limit ambush, that's the whole point.
