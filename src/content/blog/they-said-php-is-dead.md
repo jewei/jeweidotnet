@@ -8,88 +8,64 @@ image: ../../assets/content/midwit-php.jpeg
 imageAlt: "Midwit meme comparing opinions about PHP and JavaScript across a bell curve."
 ---
 
-In the ever-evolving landscape of web development, one question arises time and again: **Is PHP dead?**
+Developers have been declaring PHP dead for more than a decade. The reputation came from real problems in the PHP 5 era, not from what PHP looks like today. Modern PHP 7 and 8, PSR standards, static analysis, Composer, and Laravel turned it into a fast, practical language that still runs most of the web.
 
-For over a decade, some corners of the development community have been quick to dismiss this ubiquitous server-side scripting language, declaring that it’s on its way out. The reality, however, is far more nuanced. Let’s unpack why PHP's "death" has been greatly exaggerated, and how modern PHP has evolved into a robust, performant, and competitive tool in today’s development ecosystem.
+## Why developers hated PHP
 
-## Why Some Developers Hated (or Still Hate) PHP
+PHP did not get its bad reputation by accident.
 
-Let’s acknowledge this up front: **PHP didn’t always have the best reputation**.
+### The spaghetti code era
 
-**1. The Spaghetti Code Era**
+Early PHP made it easy to mix HTML, SQL, and business logic in the same file. Plenty of teams shipped tangled scripts that were painful to maintain, and that image stuck long after PHP frameworks moved to structured codebases.
 
-One of the most pervasive criticisms of PHP is the way it historically encouraged the mixing of HTML and logic. Back in the early days of web development, PHP scripts were often interwoven directly into HTML files, with no clear separation of concerns between logic and presentation. This led to what became known as **"spaghetti code"**—long, tangled files that were difficult to maintain.
+### PHP before 7.0 was rough
 
-This stereotype became so entrenched that even years after PHP had moved on to more modern paradigms, some developers still associate it with chaotic, hard-to-maintain codebases. PHP's past sins have cast a long shadow, even though the language has evolved dramatically in response to these early criticisms.
+PHP 4 and PHP 5 had slow runtimes, inconsistent standard library APIs, and a slow pace of language improvements. Outdated tutorials hung around search results for years and taught new developers bad habits.
 
-**2. PHP < 7.0 Was (Mostly) Bad**
+The most famous takedown from that era is Eevee's 2012 post, ["PHP: A Fractal of Bad Design"](https://eev.ee/blog/2012/04/09/php-a-fractal-of-bad-design/). Around that time, dunking on PHP became the default take online, even while it kept powering millions of production sites.
 
-It’s hard to argue against the fact that **PHP prior to version 7.0** was a bit of a mess. Versions like **PHP 4** and **PHP 5**, while functional, had their limitations—namely, poor performance, inconsistent API designs, and slow addition of modern language features.
+### WordPress took the blame onto PHP
 
-To make matters worse, there were **tons of outdated tutorials** floating around that pushed bad practices. Many of these tutorials led new developers into dark corners of the language, perpetuating PHP criticism for far longer than deserved.
+WordPress runs on PHP, and its plugin and theme ecosystem carries a lot of messy code. Blaming PHP for bad WordPress plugins is like blaming a hammer for a wobbly table.
 
-The best-known critique from this era is **Eevee's infamous blog post** ["PHP: A Fractal of Bad Design"](https://eev.ee/blog/2012/04/09/php-a-fractal-of-bad-design/). Released in 2012, it laid out a scathing critique of PHP’s disjointed evolution and inconsistencies. At that point, **it was “cool” to hate PHP**, and the platform’s reputation took a significant hit, even as it continued to power millions of websites thanks to its ease of use.
-
-**3. WordPress: Hero or Villain?**
-
-And yes, we can’t overlook **WordPress**. As an incredibly popular CMS and blogging platform, WordPress is built on PHP. While WordPress itself is remarkable for its flexibility and open-source nature, it’s also the catalyst for many complaints about PHP. With its reliance on plugins and themes (many of which are poorly coded), **WordPress has perpetuated a lot of bad PHP practices**. However, hating on PHP because of WordPress is like blaming a hammer for someone building a bad table—it’s *how* the tool is used, not the tool itself.
-
-## The Modern Face of PHP: Vital, Fast, and Ever-Improving
+## What modern PHP actually looks like
 
 ![Midwit meme comparing PHP and JavaScript](../../assets/content/midwit-php.jpeg)
 
-Midwit PHP/JS
+The PHP you write today is not the PHP from ten years ago.
 
-Thankfully, the **PHP of today** is not the PHP of a decade ago. With each release, PHP has moved farther from its old reputation and closer to the center stage as a powerful tool for modern SaaS businesses, scalability, and high-performance applications. Let’s explore the bold new PHP.
+### PHP 7 and 8 changed the language
 
-**1. The Turning Point: PHP 7 and Beyond**
+PHP 7.0 overhauled the engine, and every release since has pushed the language further:
 
-The release of **PHP 7.0** marked the start of *PHP's renaissance*. PHP 7 was essentially a **major overhaul** of the language, and it has continued to improve with each iteration since. Here’s what made PHP 7—and its subsequent versions—a game changer:
+- **Faster execution.** PHP 7 ran 2 to 3 times faster than PHP 5, and in web benchmarks it often beats Python and Ruby on the same hardware.
+- **Lower memory usage.** PHP 7 cut memory consumption compared to PHP 5, which matters on small servers and shared hosting.
+- **Modern language features.** PHP added scalar and return type declarations, strict typing, anonymous classes, and engine exceptions. PHP 8 added JIT compilation and union types on top of that.
 
-- **Massive Performance Improvements**: PHP 7 introduced significant optimizations under the hood, with performance gains of up to **2-3 times faster** than PHP 5. In specific benchmarked use cases, PHP surpasses **Python** and **Ruby**, making it a legitimate option for high-performance web applications without the need for intensive hardware.
-- **Memory Efficiency**: Not only did PHP 7 boost performance, but it also improved **memory usage** compared to PHP 5, making it perfect for developers looking to optimize resource consumption on cloud infrastructure or shared hosting environments.
-- **Modern Language Features**: PHP now offers **scalars, return type declarations, anonymous classes, strict typing**, and **engine exceptions**, among many other forward-thinking features that align with modern development best practices.
+### PHP Standard Recommendations
 
-> PHP is not resting on its laurels—new features are consistently rolled out with each release, keeping the language agile and competitive. Just look at **PHP 8.x**, which has introduced **JIT compilation**, **union types**, and even more features aimed at improving developer productivity.
+The PHP Framework Interoperability Group, known as PHP-FIG, published a set of shared standards called PSRs. They cover coding style in PSR-1 and PSR-12, autoloading in PSR-4, and HTTP message interfaces in PSR-7. Libraries and frameworks now fit together instead of inventing incompatible conventions.
 
-**2. PHP Standard Recommendations (PSRs)**
+### The tools and ecosystem
 
-PHP would not have regained its footing without the community’s immense efforts. Several standards have been formalized under the banner of **PHP-FIG** (PHP Framework Interoperability Group), leading to a collection of **PHP Standard Recommendations (PSRs)** that provide guidance for:
+Modern PHP tooling fixes most of the pain points critics still cite:
 
-- **Coding standards** (PSR-1, PSR-12)
-- **Autoloading** (PSR-4)
-- **HTTP message interfaces** (PSR-7)
+- **Static analysis.** Tools like [PHPStan](https://phpstan.org/) and [Psalm](https://psalm.dev/) check types across your codebase before code reaches production.
+- **Laravel.** Laravel gives PHP a full-stack framework with clear documentation, clean conventions, and first-party tools such as Horizon for queues and Forge for server deployment.
+- **Interactive UIs without a heavy SPA.** [Livewire](https://livewire.laravel.com/) gives you reactive interfaces while keeping most of your logic on the server, similar to Hotwire or Phoenix LiveView.
+- **Composer.** Compared to NPM's dependency headaches, Composer handles dependency resolution, autoloading, and updates cleanly.
+- **Desktop apps.** [NativePHP](https://nativephp.com/) even lets PHP developers build desktop applications.
 
-These standards bring **consistency** to various PHP frameworks, libraries, and open-source projects, creating a sense of structure and interoperability that was long missing in the language.
+### PHP in production
 
-**3. Ecosystem and Tools, Built by the Community**
+PHP still runs a huge share of the web:
 
-The **PHP ecosystem** has evolved significantly, thanks largely to robust community support and the maturity of developer tools and frameworks.
+- WordPress powers a massive chunk of public websites.
+- Facebook started on PHP and still runs Hack, its compiled dialect.
+- Slack, Mailchimp, and Wikipedia all run PHP in production.
 
-- **Typing & Static Analysis**: If you’re a fan of **strict typing** or want to ensure your codebase remains rock-solid, PHP now boasts excellent **static analysis tools** like [**PHPStan**](https://phpstan.org/) and [**Psalm**](https://psalm.dev/), which analyze your code and enforce type rules, reducing the chance for bugs in production.
-- **Frameworks with Excellent Developer Experience**: One of PHP’s crown jewels is **Laravel**, a full-stack PHP framework known for its **developer experience (DX)**. Laravel has grown into one of the most loved frameworks across any language, offering: Laravel’s documentation is often hailed as **the best among open-source projects**, making coding in PHP a productive, delightful experience.
-  - **Elegant syntax and structure** that promotes clean, maintainable codebases.
-  - **Laravel Ecosystem**: From **Horizon** (queue management) to **Forge** (server deployment), Laravel offers a rich suite of tools connected seamlessly to streamline development and operations.
-- **Modern SPA Tools**: Want **interactive, real-time** front-end frameworks baked into your PHP app? PHP can handle that too. With tools like [**Livewire**](https://livewire.laravel.com/), you can create dynamic, front-end-like interactions (similar to **Hotwire** or **Phoenix LiveView**) while keeping the bulk of your logic backend-driven.
-- **Package Management Superior to NPM?**: If you’ve ever struggled with **NPM** dependency woes, **Composer** will feel like a breath of fresh air. **Composer** is often considered the **best package manager** across programming languages, handling dependency resolution, autoloading, and package updates with ease. No more cryptic errors or dependency hell—Composer just works.
-- **Desktop Apps with PHP**: Even desktop applications have embraced PHP’s versatility. With [**NativePHP**](https://nativephp.com/), you can now write desktop apps using PHP, adding an extra layer of versatility for web developers who want to branch out.
-
-**4. PHP in the Wild: It’s Everywhere**
-
-If you're still convinced PHP is dead, take a closer look at how widely it's used:
-
-- **WordPress** (still one of the most popular platforms globally) is powered by PHP.
-- **Facebook** originally started as a PHP project and continues to use its own compiled version of the language through **Hack**.
-- **Slack**, **Mailchimp**, and **Wikipedia** also rely on PHP under the hood.
-
-The language powers **approximately 77.6% of all websites** whose server-side programming language is known, according to W3Techs as of 2024. That’s an overwhelming majority of the internet, which hardly sounds like "dead" to me!
-
-## In Closing: PHP Isn’t Dead, It’s Thriving
-
-The narrative that **PHP is dead** has persisted for far too long, often driven by dated critiques and misconceptions. In reality, modern **PHP is fast, efficient, and full of forward-thinking features that align with today's development best practices**. With active community involvement, consistent feature improvements, and massive real-world utilization, PHP remains a **thriving language** in the global web development landscape.
-
-At the end of the day, PHP is still the **workhorse of the web**, and it's safe to say—**reports of its death have been greatly exaggerated.**
+According to W3Techs in 2024, PHP powers about 77.6% of all websites whose server-side language is known. That is not what a dead language looks like.
 
 ---
 
-**Update**: [Laravel](https://blog.laravel.com/accel-invests-57m-into-laravel) raises a $57 million Series A from [Accel](https://www.accel.com/noteworthy/our-series-a-investment-in-laravel-the-future-of-shipping).
+Update. [Laravel](https://blog.laravel.com/accel-invests-57m-into-laravel) raised a $57 million Series A from [Accel](https://www.accel.com/noteworthy/our-series-a-investment-in-laravel-the-future-of-shipping).

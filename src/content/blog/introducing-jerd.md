@@ -1,5 +1,5 @@
 ---
-title: "Meet Jerd: Local PHP Development, Native on macOS"
+title: "Meet Jerd: local PHP development, native on macOS"
 description: "Jerd is a native macOS app that serves your .test sites over HTTPS, gives each project its own PHP version, and runs databases, mail, and S3 storage."
 pubDate: "2026-10-08T00:00:00.000+08:00"
 tags: ["php", "macos"]
@@ -46,7 +46,7 @@ Every service listens on `127.0.0.1` only and keeps its data after Stop and Quit
 - **MySQL, PostgreSQL, and Redis.** Run as many independent services as you need. Each database page has the host, port, and user, and a button that copies the Laravel `.env` settings.
 - **Mail.** Point your app's SMTP settings at the Mailpit inbox, and every email stays on your Mac.
 - **Storage.** RustFS gives you S3 buckets with the S3 API. New buckets are private.
-- **Cloudflare Tunnels.** Connect a tunnel that you already have, to show a local site to someone else. Tunnel tokens stay in the Keychain.
+- **Cloudflare Tunnels.** Connect a tunnel you already have to show a local site to someone else. Tunnel tokens stay in the Keychain.
 
 ![Database page with connection values, a Copy Laravel Settings button, and the data folder](../../assets/content/jerd-databases.webp "Each database has its connection values and Laravel settings.")
 

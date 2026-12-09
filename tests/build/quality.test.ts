@@ -127,7 +127,7 @@ describe('agent-readable output', () => {
   test('index Markdown lists posts as one-line links', () => {
     const markdown = read('blog/index.md');
     expect(markdown).toMatch(
-      /^- \[Database Primary Key: Integer vs UUID vs NanoID\]\(\/database-primary-key\/\) — Sep 1, 2022\. /m,
+      /^- \[Database primary key: integer vs UUID vs NanoID\]\(\/database-primary-key\/\) — Sep 1, 2022\. /m,
     );
   });
 
