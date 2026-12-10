@@ -75,6 +75,15 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     rules: {
       'no-console': ['error', { allow: ['error', 'warn', 'log'] }],
+      // Prove facts to the compiler instead of asserting them: parse external
+      // data (zod), narrow, or model the type so the value cannot be missing.
+      'typescript/no-explicit-any': 'error',
+      'typescript/no-non-null-assertion': 'error',
+      'typescript/no-unsafe-type-assertion': 'error',
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'vitest', message: "Import from 'vite-plus/test'." }] },
+      ],
     },
   },
   test: {
