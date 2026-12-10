@@ -88,6 +88,10 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     testTimeout: 30_000,
+    // Under load, launching the browser outlasts the 10 s hook default, and UI states such as
+    // the copy button's 2 s reset outlast expect.poll's 1 s default.
+    hookTimeout: 30_000,
+    expect: { poll: { timeout: 5_000 } },
   },
   staged: {
     '*.{ts,mjs,js,json,css,md}': 'vp check --fix',
