@@ -57,6 +57,49 @@ describe('blog posts', () => {
     for (const [tag] of post.body.matchAll(/<img\b[^>]*>/g)) expect(tag).toMatch(/\balt="[^"]{4,}"/);
   });
 
+  test.each(posts.map((post) => [post.file, post]))(
+    '%s: fenced code names its language (```ts title="file.ts")',
+    (_file, post) => {
+      const unlabelled: number[] = [];
+      let fence: string | undefined;
+      post.body.split('\n').forEach((line, index) => {
+        const marker = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+        if (!marker) return;
+        if (fence === undefined) {
+          fence = marker[1];
+          if (!marker[2].trim()) unlabelled.push(index + 1);
+        } else if (marker[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
+      });
+      expect(unlabelled, 'body lines of fences without a language').toEqual([]);
+    },
+  );
+
+  test.each(posts.map((post) => [post.file, post]))(
+    '%s: raw <img> tags have width and height',
+    (_file, post) => {
+      for (const [tag] of post.body.matchAll(/<img\b[^>]*>/g)) {
+        expect(tag).toMatch(/\bwidth="\d+"/);
+        expect(tag).toMatch(/\bheight="\d+"/);
+      }
+    },
+  );
+
+  test.each(posts.map((post) => [post.file, post]))(
+    '%s: links to this site are root-relative ([Uppa](/uppa/))',
+    (_file, post) => {
+      expect(post.body.match(/\]\(https?:\/\/(www\.)?jewei\.net[^)]*\)/g) ?? []).toEqual([]);
+    },
+  );
+
+  test.each(posts.map((post) => [post.file, post]))(
+    '%s: examples use placeholders, not real home directories',
+    (_file, post) => {
+      expect(
+        post.body.match(/\/(Users|home)\/(?!(you|me|user|username|name|example)\b)[\w.-]+/g) ?? [],
+      ).toEqual([]);
+    },
+  );
+
   test('slugs do not collide with fixed pages', () => {
     const reserved = new Set([
       'blog',
@@ -89,6 +132,33 @@ describe('projects', () => {
     const slug = project.data.story.replace(/^\/|\/$/g, '');
     expect(posts.some((post) => post.slug === slug)).toBe(true);
   });
+});
+
+describe('Markdown pages in src/pages', () => {
+  const pagesDir = path.join(root, 'src/pages');
+  const markdownPages = fs
+    .readdirSync(pagesDir, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => {
+      const raw = fs.readFileSync(path.join(pagesDir, file), 'utf8');
+      const data: { layout?: string; page?: string } = parse(
+        raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '',
+      );
+      const route = `/${file.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '/')}`;
+      return { file, data, route };
+    });
+
+  test.each(markdownPages.map((page) => [page.file, page]))(
+    '%s: uses the Prose layout and its pages.ts entry',
+    (_file, page) => {
+      expect(path.resolve(pagesDir, path.dirname(page.file), page.data.layout ?? '')).toBe(
+        path.join(root, 'src/layouts/Prose.astro'),
+      );
+      const entry = Object.entries(pages).find(([key]) => key === page.data.page);
+      expect(entry, `page: ${page.data.page} is not a key in src/data/pages.ts`).toBeDefined();
+      expect(entry?.[1].path).toBe(page.route);
+    },
+  );
 });
 
 describe('metadata', () => {

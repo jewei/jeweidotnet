@@ -12,14 +12,13 @@ import { defineConfig } from 'vite-plus';
  *
  * `build` lives in package.json so Cloudflare Pages can run `bun run build`;
  * `vp run build` runs the same script (uncached: the Markdown step reads dist/).
- *
- * See AGENTS.md for when to run what.
  */
 export default defineConfig({
   run: {
     tasks: {
       dev: { command: 'astro dev', cache: false },
-      // Astro caches rendered Markdown. Run after editing src/lib/markdown.ts.
+      // A full reset. The Markdown cache drops itself when markdown.ts changes
+      // (scripts/markdown-cache.ts), so day-to-day work does not need this.
       clean: { command: 'rm -rf dist .astro node_modules/.astro', cache: false },
       // Generate .astro/types.d.ts (astro:content types). `vp check` needs it,
       // and fresh clones and CI do not have it (.astro/ is gitignored).
@@ -75,11 +74,24 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     rules: {
       'no-console': ['error', { allow: ['error', 'warn', 'log'] }],
+      // Prove facts to the compiler instead of asserting them: parse external
+      // data (zod), narrow, or model the type so the value cannot be missing.
+      'typescript/no-explicit-any': 'error',
+      'typescript/no-non-null-assertion': 'error',
+      'typescript/no-unsafe-type-assertion': 'error',
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'vitest', message: "Import from 'vite-plus/test'." }] },
+      ],
     },
   },
   test: {
     include: ['tests/**/*.test.ts'],
     testTimeout: 30_000,
+    // Under load, launching the browser outlasts the 10 s hook default, and UI states such as
+    // the copy button's 2 s reset outlast expect.poll's 1 s default.
+    hookTimeout: 30_000,
+    expect: { poll: { timeout: 5_000 } },
   },
   staged: {
     '*.{ts,mjs,js,json,css,md}': 'vp check --fix',

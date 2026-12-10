@@ -49,7 +49,11 @@
   margin-top: 0.75em;
 }
 
-/* Permalink "#" after headings */
+/*
+ * Permalink "#" after headings. Its 36px hit area is an absolute ::after.
+ * Keep the link unpadded and nowrap: with inline padding, Chromium breaks the
+ * line inside the link and drops its end onto an empty line under the heading.
+ */
 .prose .anchor {
   position: relative;
   margin-left: 0.35em;
