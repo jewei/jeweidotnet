@@ -6,6 +6,7 @@
  * every path, task, and package that the text names exist, and keep the root
  * file to the judgment that no test can check.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vite-plus/test';
@@ -23,11 +24,18 @@ function filesUnder(dir: string, match: RegExp): string[] {
   });
 }
 
+/** Committed files only: CI sees nothing else, and untracked local skills belong to their owner. */
+const tracked = new Set(
+  execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean),
+);
+
 /** Skills written for this repo (they name the site); vendored skills describe other projects. */
-const repoSkills = filesUnder('.claude/skills', /\.md$/).filter((file) => {
-  const skill = file.split(path.sep).slice(0, 3).join(path.sep);
-  return filesUnder(skill, /\.md$/).some((doc) => read(doc).includes('jewei'));
-});
+const repoSkills = filesUnder('.claude/skills', /\.md$/)
+  .filter((file) => tracked.has(file.split(path.sep).join('/')))
+  .filter((file) => {
+    const skill = file.split(path.sep).slice(0, 3).join(path.sep);
+    return filesUnder(skill, /\.md$/).some((doc) => read(doc).includes('jewei'));
+  });
 
 const agentText = [
   ...['AGENTS.md', 'README.md'].filter((file) => fs.existsSync(path.join(root, file))),
