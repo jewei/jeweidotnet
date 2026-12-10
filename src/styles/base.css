@@ -19,6 +19,11 @@
   html {
     -webkit-text-size-adjust: none;
     text-size-adjust: none;
+    /*
+     * Safari only. A flex or grid item whose text starts or ends with a bracket
+     * or quote hangs into its neighbour: set `hanging-punctuation: none` on
+     * tight UI. Only the WebKit run (`vp run test:webkit`) catches it.
+     */
     hanging-punctuation: first last;
     scroll-padding-top: var(--space-6);
     /* Tab scrolls a control into view with its focus ring, not just its box */
