@@ -15,9 +15,17 @@ const blog = defineCollection({
   schema: ({ image }) =>
     z
       .object({
-        // 70 is the longest <title> the SEO test allows (documentTitle drops the suffix).
-        title: z.string().min(3).max(70),
-        description: z.string().min(40).max(200),
+        title: z
+          .string()
+          .min(3)
+          .max(
+            53,
+            'Shorten the title to 53 characters or fewer: documentTitle() in src/lib/seo.ts drops " · Jewei Mak" from longer titles.',
+          ),
+        description: z
+          .string()
+          .min(40)
+          .max(160, 'Shorten the description to 160 characters or fewer: search results cut the rest.'),
         pubDate: z.coerce.date(),
         updatedDate: z.coerce.date().optional(),
         // A non-empty tuple, not an array with min(1): the type then proves
