@@ -642,7 +642,7 @@ describe('article rail', () => {
 });
 
 describe('post list', () => {
-  // The whole row links to the post (DESIGN.md). Only the topic links take
+  // The whole row links to the post. Only the topic links take
   // their own clicks: the space beside them reaches the row's link.
   test('a click beside the topics opens the post', async () => {
     const { page, context } = await open('/blog/', 1280);
