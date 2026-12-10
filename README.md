@@ -14,25 +14,23 @@ vp run verify       # format, lint, type-check, build, and every test
 
 No global `vp`? Use `bunx vp …`.
 
-## Docs
-
-| Doc                                          | Read it when you…                                             |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| [AGENTS.md](AGENTS.md)                       | work on the repo at all (rules, commands, recipes)            |
-| [docs/CONTENT.md](docs/CONTENT.md)           | add a post, project, topic, or page                           |
-| [docs/DESIGN.md](docs/DESIGN.md)             | change anything visual                                        |
-| [docs/SEO.md](docs/SEO.md)                   | touch metadata, structured data, feeds, or discovery files    |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | need the build, request, or test flow, or deployment settings |
-| [docs/REVIEW.md](docs/REVIEW.md)             | review a change against the AAA bar                           |
+The rules live in checks: `vp run verify` runs them all, and each failure says what to fix. [AGENTS.md](AGENTS.md) holds the few rules no check can enforce.
 
 ## Write a post
 
 ```sh
-$EDITOR src/content/blog/my-post.md   # see docs/CONTENT.md for frontmatter
+$EDITOR src/content/blog/my-post.md   # copy a recent post's frontmatter
 vp run dev                            # drafts show in dev only
 vp run verify
 ```
 
 ## Deploy
 
-Cloudflare Pages builds `main` with `bun install --frozen-lockfile && bun run build` into `dist/`.
+Cloudflare Pages builds `main` on every push. CI (`.github/workflows/ci.yml`) runs `vp run verify`, the WebKit browser tests, and Lighthouse.
+
+| Pages setting    | Value                                                                 |
+| ---------------- | --------------------------------------------------------------------- |
+| Build command    | `bun install --frozen-lockfile && bun run build`                      |
+| Output directory | `dist`                                                                |
+| `BUN_VERSION`    | `1.4.0` or later; `packageManager` pins 1.4.2 locally                 |
+| `VP_GIT_HOOKS`   | Optional `0` to skip hook install (`prepare` never fails the install) |
