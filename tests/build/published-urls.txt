@@ -1,4 +1,5 @@
 /
+/2026-year-in-review/
 /a-new-look/
 /a-performance-review-of-how-i-use-ai/
 /about/
@@ -22,7 +23,12 @@
 /contact/
 /database-primary-key/
 /full-page-browser-screenshot/
+/full-page/
+/hall-of-blessings/privacy/
 /introducing-claude-meter/
+/introducing-herdr-bar/
+/introducing-jerd/
+/introducing-tinydash/
 /introducing-typeid-php/
 /laravel-skeleton/
 /privacy/
@@ -33,3 +39,5 @@
 /the-spectrum-of-software-makers/
 /they-said-php-is-dead/
 /uppa/
+/weekstory/
+/weekstory/privacy/

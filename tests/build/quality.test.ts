@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vite-plus/test';
+import { pages } from '../../src/data/pages';
 import { attr, dist, exists, htmlPages, page, read, resolveLocal, root } from './helpers';
 
 test('projects link to a built story or their source repository', () => {
@@ -197,6 +198,11 @@ describe('security headers', () => {
     // Pages and Markdown copies need the middleware for negotiation and headers.
     const negotiated = builtUrls.filter((url) => url.endsWith('/') || url.endsWith('.md'));
     expect(negotiated.filter(excluded)).toEqual([]);
+    // Every other file is static: add a new top-level one to the exclude list.
+    const isPage = (url: string) => url.endsWith('/') || /\.(html|md)$/.test(url);
+    const isConfig = (url: string) => /^\/_(headers|routes\.json|redirects)$/.test(url);
+    const invoked = builtUrls.filter((url) => !isPage(url) && !isConfig(url) && !excluded(url));
+    expect(invoked, 'static files that would invoke the Pages Function').toEqual([]);
     expect(excluded('/full-page/')).toBe(false);
   });
 
@@ -224,6 +230,31 @@ test('pages load the scripts at a content-versioned URL', () => {
       const sources = Array.from(doc.querySelectorAll(`script[src^="/${file}"]`), (s) => attr(s, 'src'));
       expect(sources, route).toEqual([`/${file}?v=${hash}`]);
     }
+  }
+});
+
+test('the only scripts are theme.js, site.js, and analytics (no bundled <script> in components)', () => {
+  const allowed = /^(\/(theme|site)\.js\?v=[0-9a-f]{10}|https:\/\/cloud\.umami\.is\/script\.js)$/;
+  for (const [route, doc] of htmlPages) {
+    const sources = Array.from(doc.querySelectorAll('script[src]'), (script) => attr(script, 'src'));
+    expect(
+      sources.filter((src) => !allowed.test(src)),
+      route,
+    ).toEqual([]);
+  }
+  const bundled = fs.readdirSync(path.join(dist, '_astro')).filter((file) => /\.m?js$/.test(file));
+  expect(bundled, 'Astro bundled client JavaScript; put behaviour in public/site.js').toEqual([]);
+});
+
+test('each page has at most one primary (signal) button', () => {
+  for (const [route, doc] of htmlPages) {
+    expect(doc.querySelectorAll('.button--primary').length, route).toBeLessThanOrEqual(1);
+  }
+});
+
+test('every fixed page in src/data/pages.ts builds', () => {
+  for (const [key, entry] of Object.entries(pages)) {
+    expect(resolveLocal(entry.path), `${key}: ${entry.path}`).toBeDefined();
   }
 });
 

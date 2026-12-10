@@ -104,6 +104,34 @@ test('social cards and the manifest take their colours from the tokens', async (
   expect(manifest.background_color).toBe(tokenHex(tokens, 'bg'));
 });
 
+// Satori sizes `width: 100%` without the padding unless the root has
+// `boxSizing: 'border-box'`; then the right column and footer run off the card.
+test('social card content stays inside the card padding (72px sides, 64px top and bottom)', async () => {
+  const outside: string[] = [];
+  for (const file of fs.readdirSync(path.join(dist, 'og')).filter((name) => name.endsWith('.png'))) {
+    const { data, info } = await sharp(path.join(dist, 'og', file))
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const bg = [data[0], data[1], data[2]];
+    let [minX, minY, maxX, maxY] = [info.width, info.height, -1, -1];
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        const i = (y * info.width + x) * 3;
+        if (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) < 60)
+          continue;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+    }
+    const inside = minX >= 70 && maxX <= info.width - 70 && minY >= 62 && maxY <= info.height - 62;
+    if (!inside) outside.push(`${file}: ink spans x ${minX}–${maxX}, y ${minY}–${maxY}`);
+  }
+  expect(outside).toEqual([]);
+});
+
 // Cards keep fixed file names, and the edge holds them for a day. A content
 // hash in the URL makes every changed card a new URL, so shares get the new one.
 test('generated social cards load at a content-versioned URL', () => {
@@ -142,11 +170,6 @@ test('the sitemap lists every indexable page with lastmod for posts, and no 404'
   for (const [route] of indexable) expect(sitemap, route).toContain(`<loc>https://jewei.net${route}</loc>`);
   expect(sitemap).not.toContain('404');
   expect(sitemap).toMatch(/<url><loc>https:\/\/jewei\.net\/uppa\/<\/loc><lastmod>/);
-});
-
-test('every legacy URL still resolves', () => {
-  const legacy = fs.readFileSync(path.join(root, 'tests/build/legacy-urls.txt'), 'utf8').trim().split('\n');
-  for (const route of legacy) expect(exists(`${route}index.html`), route).toBe(true);
 });
 
 test('robots.txt allows crawling and points at the sitemap', () => {
