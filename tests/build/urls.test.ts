@@ -34,8 +34,13 @@ describe('published URLs', () => {
     expect(resolveLocal(target ?? ''), `${url} redirects to ${target}, which does not build`).toBeDefined();
   });
 
-  test('every page the build publishes is in published-urls.txt (append new URLs; never remove one)', () => {
+  test('every page and download the build publishes is in published-urls.txt (append; never remove)', () => {
     const listed = new Set(published);
-    expect(indexable.map(([route]) => route).filter((route) => !listed.has(route))).toEqual([]);
+    const downloads = fs
+      .readdirSync(path.join(root, 'public/content/files'), { recursive: true, encoding: 'utf8' })
+      .filter((file) => fs.statSync(path.join(root, 'public/content/files', file)).isFile())
+      .map((file) => `/content/files/${file.split(path.sep).join('/')}`);
+    const routes = [...indexable.map(([route]) => route), ...downloads];
+    expect(routes.filter((route) => !listed.has(route))).toEqual([]);
   });
 });

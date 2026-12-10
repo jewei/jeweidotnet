@@ -21,6 +21,9 @@
 /claude-meter-v2/
 /collections/
 /contact/
+/content/files/2026/06/jewei-resume-2026.pdf
+/content/files/2026/09/jewei-mak-resume-2026.pdf
+/content/files/2026/10/jewei-mak-resume-2026.pdf
 /database-primary-key/
 /full-page-browser-screenshot/
 /full-page/
