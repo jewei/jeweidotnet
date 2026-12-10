@@ -24,9 +24,9 @@ This repo holds the résumé in three coupled places. A review usually touches a
 |---|---|---|
 | Structured data | `src/data/resume.ts` | Source of truth: summary, strengths, experience, skills, education |
 | Web page | `src/pages/resume.astro` | Renders the data; can be slightly richer than print |
-| Downloadable PDF | `public/content/files/<year>/<month>/jewei-mak-resume-<year>.pdf` (current: `2026/10`) | The artifact recruiters actually read — apply the wiki rules **strictly** here |
-| PDF link | `resumePdfUrl` in `src/data/resume.ts` | Point it at the newest PDF. Add new versions in a new folder; keep old PDFs so old links work. |
-| Browser print | `@media print` in `src/pages/resume.astro` | A fallback, not the PDF. Two-column A4; `tests/build/browser.test.ts` keeps it at ≤ 2 pages. |
+| Downloadable PDF | `public/content/files/<year>/<month>/jewei-mak-resume-<year>.pdf` | The artifact recruiters actually read — apply the wiki rules **strictly** here |
+| PDF link | `resumePdfUrl` in `src/data/resume.ts` | Point it at the newest PDF. Add new versions in a new folder (a test keeps old ones published). |
+| Browser print | `@media print` in `src/pages/resume.astro` | A fallback, not the PDF. Two-column A4; a browser test keeps it to two pages. |
 
 **Web vs. PDF:** the wiki rules below were written for a one/two-page printed résumé.
 The web page may relax layout rules (it scrolls, has links, dark mode), but **content
@@ -102,8 +102,7 @@ Read the one relevant to the current pass before reviewing that section:
 
 ## Senior-engineer specifics (applies to this user)
 
-- Include a brief summary (≤2 sentences). Current `resume.ts` summary is 2 paragraphs —
-  consider tightening for the PDF.
+- Include a brief summary (≤2 sentences).
 - Mention **influence**, not just impact: mentoring, standards, architecture decisions,
   subject-matter ownership — but always tied to a result.
 - Make the **earliest roles terse** (one or two lines). The 2009–2013 Joomla roles need
