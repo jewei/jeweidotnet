@@ -19,7 +19,8 @@ export default defineConfig({
   run: {
     tasks: {
       dev: { command: 'astro dev', cache: false },
-      // Astro caches rendered Markdown. Run after editing src/lib/markdown.ts.
+      // A full reset. The Markdown cache drops itself when markdown.ts changes
+      // (scripts/markdown-cache.ts), so day-to-day work does not need this.
       clean: { command: 'rm -rf dist .astro node_modules/.astro', cache: false },
       // Generate .astro/types.d.ts (astro:content types). `vp check` needs it,
       // and fresh clones and CI do not have it (.astro/ is gitignored).

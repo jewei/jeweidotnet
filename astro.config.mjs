@@ -14,6 +14,7 @@ import {
   rehypeImageSizes,
   rehypeTables,
 } from './src/lib/markdown.ts';
+import { dropStaleMarkdownCache } from './scripts/markdown-cache.ts';
 
 const SITE = 'https://jewei.net';
 
@@ -41,6 +42,8 @@ function postLastModified() {
 }
 
 const lastModified = postLastModified();
+
+dropStaleMarkdownCache({ sources: ['src/lib/markdown.ts', 'astro.config.mjs'] });
 
 export default defineConfig({
   site: SITE,
