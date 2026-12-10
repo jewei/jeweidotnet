@@ -1,8 +1,7 @@
 /**
  * Build-time social cards (1200×630 PNG) for pages and posts that have no
  * custom image. Rendered with Satori (JSX-like tree → SVG) and Sharp (→ PNG).
- * The card design follows docs/DESIGN.md: a signal-orange plate with ink text,
- * like the head of an article. Titles and subtitles are in Geist; the wordmark
+ * The card is a signal-orange plate with ink text, like the head of an article. Titles and subtitles are in Geist; the wordmark
  * and uppercase eyebrow are in Geist Mono.
  * Colours come from --signal and --on-signal in tokens.css, as hex (Satori
  * cannot read CSS custom properties); ink on signal is 7.2:1.

@@ -12,8 +12,6 @@ import { defineConfig } from 'vite-plus';
  *
  * `build` lives in package.json so Cloudflare Pages can run `bun run build`;
  * `vp run build` runs the same script (uncached: the Markdown step reads dist/).
- *
- * See AGENTS.md for when to run what.
  */
 export default defineConfig({
   run: {

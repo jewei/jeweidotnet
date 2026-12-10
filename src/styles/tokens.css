@@ -1,6 +1,6 @@
 /*
  * Design tokens. The single source for colour, type, space, and motion.
- * docs/DESIGN.md explains each token's role. Components use tokens only.
+ * Components use tokens only (tests/unit/styles.test.ts checks).
  *
  * Contrast (checked against --bg and --bg-raised in both themes):
  *   --fg ≥ 14:1, --fg-2 ≥ 9:1, --fg-3 ≥ 7:1 (AAA body text), --accent ≥ 7:1,

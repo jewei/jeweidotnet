@@ -8,7 +8,7 @@ const topic = z.enum(topicKeys);
 /**
  * Blog posts. One Markdown file per post in `src/content/blog/`.
  * The filename is the URL: `my-post.md` → `/my-post/`.
- * See docs/CONTENT.md for the full guide.
+ * tests/unit/content.test.ts checks the rules this schema cannot express.
  */
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),

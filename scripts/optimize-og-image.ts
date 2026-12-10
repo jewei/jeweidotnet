@@ -4,8 +4,8 @@
  *
  *   vp run og:optimize -- draft.png src/assets/content/<slug>-og-image.jpg
  *
- * Then pass the result through Squoosh (see AGENTS.md) and set `image` and
- * `imageAlt` in the post frontmatter. Posts without `image` get a generated
+ * mozjpeg at quality 85 keeps it well under the image budget. Then set
+ * `image` and `imageAlt` in the post frontmatter. Posts without `image` get a generated
  * card at /og/post-<slug>.png automatically.
  */
 import fs from 'node:fs';
