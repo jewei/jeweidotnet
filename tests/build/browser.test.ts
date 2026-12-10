@@ -101,8 +101,8 @@ describe('pages render without errors or overflow', () => {
 });
 
 describe('target sizes', () => {
-  // Every control is at least 36px tall and 24px wide (REVIEW.md: 44px, 36px
-  // in dense lists), and nothing else covers it: a click inside it reaches it.
+  // Every control is at least 36px tall and 24px wide (aim for 44px; 36px is
+  // for dense lists), and nothing else covers it: a click inside it reaches it.
   // A link inside a sentence is exempt (WCAG 2.5.8 inline). The size is the
   // real hit area, measured by clicks (elementFromPoint) out from the centre,
   // so a larger ::after counts only where it actually lands. No hit area may

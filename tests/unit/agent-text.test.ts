@@ -86,19 +86,20 @@ describe.each(agentText)('%s', (file) => {
   });
 });
 
-test('code comments name only docs that exist', () => {
+test('code comments name only docs that exist (a bare name may live at the root or in docs/)', () => {
   const code = [
     ...filesUnder('src', /\.(ts|astro|css|mjs)$/),
     ...filesUnder('scripts', /\.ts$/),
     ...filesUnder('tests', /\.ts$/),
     ...filesUnder('functions', /\.js$/),
     ...filesUnder('.github', /\.ya?ml$/),
-    'astro.config.mjs',
-    'vite.config.ts',
+    ...fs.readdirSync(root).filter((file) => /\.[cm]?[jt]s$/.test(file)),
   ];
+  const exists = (ref: string) =>
+    [ref, path.join('docs', ref)].some((candidate) => fs.existsSync(path.join(root, candidate)));
   const missing = code.flatMap((file) =>
-    Array.from(read(file).matchAll(/\b(docs\/[\w-]+\.md|AGENTS\.md|CLAUDE\.md)\b/g), (match) => match[1])
-      .filter((ref) => !fs.existsSync(path.join(root, ref)))
+    Array.from(read(file).matchAll(/\b(docs\/[\w-]+\.md|[A-Z][A-Z0-9_-]*\.md)\b/g), (match) => match[1])
+      .filter((ref) => !exists(ref))
       .map((ref) => `${file}: ${ref}`),
   );
   expect(missing).toEqual([]);

@@ -1,4 +1,4 @@
-/** Lighthouse CI budget. Mobile, throttled. See docs/SEO.md. */
+/** Lighthouse CI budget. Mobile, throttled. */
 module.exports = {
   ci: {
     collect: {
