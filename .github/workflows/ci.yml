@@ -37,6 +37,22 @@ jobs:
           configPath: ./lighthouserc.cjs
           uploadArtifacts: true
 
+  # Conventional Commit subjects for every commit in a pull request. The local
+  # commit-msg hook checks the same rule, but hooks can be skipped.
+  commits:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - run: bun scripts/commit-msg.ts --range "origin/${{ github.base_ref }}..${{ github.event.pull_request.head.sha }}"
+
   # The browser tests again in WebKit (Safari's engine), beside verify, so the
   # run takes no longer. Chromium cannot catch Safari-only layout, such as
   # hanging punctuation.
