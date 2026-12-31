@@ -18,6 +18,7 @@ export type Tone = `${Material}${1 | 2 | 3 | 4}`;
 type Vec2 = readonly [number, number];
 type Vec3 = readonly [number, number, number];
 type Range = readonly [number, number];
+/** A level circle. One of radius 0 is a corner. */
 type Circle = readonly [x: number, y: number, z: number, r: number];
 
 export interface Solid {
@@ -25,10 +26,8 @@ export interface Solid {
   x: Range;
   y: Range;
   z: Range;
-  /** What stops the light: convex pieces, each as its corner points. Without them it throws no shadow. */
-  casts?: Vec3[][];
-  /** Two level circles that a round solid's shadow wraps, its ends for an upright one, so it has true curves. */
-  ends?: readonly [Circle, Circle];
+  /** What stops the light: convex pieces, each as the circles it wraps. Without them it throws no shadow. */
+  casts?: Circle[][];
   /** The outline of a flat top, which catches the shadows of the solids above it. */
   lid?: Vec2[];
   /** The height of the lid, where that is not the top. */
@@ -124,7 +123,9 @@ export function box(
   { r = 0, top, front, side }: Faces & { r?: number } = {},
 ): Solid {
   const lid = z + h;
-  const plan = roundedPlan(x, y, w, d, r);
+  // A rounding this small does not show in a shadow
+  const soft = r < 2 ? 0 : r;
+  const centers = rectangle(x + soft, y + soft, w - 2 * soft, d - 2 * soft);
   const cut = r * (1 - Math.SQRT1_2);
   const arc = (sweep: 0 | 1, px: number, py: number, pz: number) =>
     r ? `A${n(r * LONG)} ${n(r * SHORT)} 0 0 ${sweep} ${at(px, py, pz)}` : '';
@@ -156,39 +157,24 @@ export function box(
     x: [x, x + w],
     y: [y, y + d],
     z: [z, lid],
-    casts: [[...lift(plan, z), ...lift(plan, lid)]],
-    lid: plan,
+    casts: [[...lift(centers, z, soft), ...lift(centers, lid, soft)]],
+    lid: hull(centers.flatMap(([cx, cy]) => circle(cx, cy, soft))),
   };
 }
 
-const lift = (points: Vec2[], z: number) => points.map(([x, y]): Vec3 => [x, y, z]);
+const lift = (points: Vec2[], z: number, r = 0) => points.map(([x, y]): Circle => [x, y, z, r]);
+/** Points around a circle, close enough together to stay within 0.1 of it. */
 const circle = (x: number, y: number, r: number): Vec2[] =>
-  range(r > 24 ? 28 : 16).map((i, _, { length }) => {
+  range(Math.max(1, 4 * Math.ceil(1.8 * Math.sqrt(r)))).map((i, _, { length }) => {
     const a = (i * 2 * Math.PI) / length;
     return [x + r * Math.cos(a), y + r * Math.sin(a)];
   });
-
-function roundedPlan(x: number, y: number, w: number, d: number, r: number): Vec2[] {
-  if (r < 2)
-    return [
-      [x, y],
-      [x + w, y],
-      [x + w, y + d],
-      [x, y + d],
-    ];
-  const steps = r > 12 ? 5 : 3;
-  const corner = (cx: number, cy: number, start: number) =>
-    range(steps + 1).map((i): Vec2 => {
-      const a = start + ((Math.PI / 2) * i) / steps;
-      return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-    });
-  return [
-    ...corner(x + w - r, y + d - r, 0),
-    ...corner(x + r, y + d - r, Math.PI / 2),
-    ...corner(x + r, y + r, Math.PI),
-    ...corner(x + w - r, y + r, Math.PI * 1.5),
-  ];
-}
+const rectangle = (x: number, y: number, w: number, d: number): Vec2[] => [
+  [x, y],
+  [x + w, y],
+  [x + w, y + d],
+  [x, y + d],
+];
 
 /** An upright cylinder around (x, y). */
 export function cyl(m: Material, x: number, y: number, z: number, r: number, h: number, top?: string): Solid {
@@ -237,10 +223,11 @@ export function cone(
     x: [x - Math.max(r, r2), x + Math.max(r, r2)],
     y: [y - Math.max(r, r2), y + Math.max(r, r2)],
     z: [z, z + h],
-    casts: [[...lift(circle(x, y, r), z), ...lift(circle(x, y, r2), z + h)]],
-    ends: [
-      [x, y, z, r],
-      [x, y, z + h, r2],
+    casts: [
+      [
+        [x, y, z, r],
+        [x, y, z + h, r2],
+      ],
     ],
     lid: circle(x, y, r2),
   };
@@ -273,9 +260,7 @@ export function dome(m: Material, x: number, y: number, z: number, r: number): S
     x: [x - r, x + r],
     y: [y - r, y + r],
     z: [z, z + r],
-    casts: [
-      [0, 0.35, 0.65, 0.88, 1].flatMap((up) => lift(circle(x, y, r * Math.sqrt(1 - up * up)), z + r * up)),
-    ],
+    casts: [[0, 0.35, 0.65, 0.88, 1].map((up): Circle => [x, y, z + r * up, r * Math.sqrt(1 - up * up)])],
     // Its crown is level enough to catch the shadow of a knob.
     lid: circle(x, y, r * 0.6),
     lidAt: z + r * 0.9,
@@ -297,11 +282,12 @@ export function ball(m: Material, x: number, y: number, z: number, r: number): S
     x: [x - r, x + r],
     y: [y - r, y + r],
     z: [z - r, z + r],
-    casts: [[-0.7, 0, 0.7].flatMap((up) => lift(circle(x, y, r * Math.sqrt(1 - up * up)), z + r * up))],
     // Its shadow is an ellipse, a little longer than wide: two circles this close together draw it
-    ends: [
-      [x, y, z - r * 0.24, r],
-      [x, y, z + r * 0.24, r],
+    casts: [
+      [
+        [x, y, z - r * 0.24, r],
+        [x, y, z + r * 0.24, r],
+      ],
     ],
   };
 }
@@ -345,8 +331,8 @@ export function roll(
     z: [z - r, z + r],
     casts: [
       [0, length].flatMap((along) =>
-        circle(0, 0, r).map(([out, up]): Vec3 =>
-          alongX ? [x + along, y + out, z + up] : [x + out, y + along, z + up],
+        circle(0, 0, r).map(([out, up]): Circle =>
+          alongX ? [x + along, y + out, z + up, 0] : [x + out, y + along, z + up, 0],
         ),
       ),
     ],
@@ -426,7 +412,7 @@ export function extrude(
     x: alongX ? [from, near] : [low, high],
     y: alongX ? [low, high] : [from, near],
     z: [floor, roof],
-    casts: [outline.flatMap((point) => [place(from, point), place(near, point)])],
+    casts: [outline.flatMap((point) => [from, near].map((along): Circle => [...place(along, point), 0]))],
     // The points at the top: a line on a ridge, and a face that catches shadows on a level top
     lid: outline
       .filter(([, z]) => z === roof)
@@ -520,7 +506,7 @@ export function sheet(
     x: [x, x + w],
     y: [y - 1, y],
     z: [z, z + h],
-    casts: [[z, z + h].flatMap((level) => lift(roundedPlan(x, y - 1, w, 1, 0), level))],
+    casts: [[z, z + h].flatMap((level) => lift(rectangle(x, y - 1, w, 1), level))],
   };
 }
 
@@ -528,7 +514,6 @@ export function sheet(
 export function wire(m: Material, points: Vec3[], width: number, bent = false): Solid {
   const flat = points.map((point) => project(...point));
   const d = bent ? smooth(flat) : `M${flat.map((point) => point.map(n).join(' ')).join('L')}`;
-  const half = width / 2;
   const span = (axis: 0 | 1 | 2): Range => [
     Math.min(...points.map((point) => point[axis])) - width / 2,
     Math.max(...points.map((point) => point[axis])) + width / 2,
@@ -543,12 +528,7 @@ export function wire(m: Material, points: Vec3[], width: number, bent = false): 
     y: span(1),
     z: span(2),
     casts: (bent ? along(points) : points).map((to, i, all) =>
-      [all[i - 1] ?? to, to].flatMap(([x, y, z]): Vec3[] => [
-        [x - half, y - half, z],
-        [x + half, y - half, z],
-        [x + half, y + half, z],
-        [x - half, y + half, z],
-      ]),
+      [all[i - 1] ?? to, to].map((point): Circle => [...point, width / 2]),
     ),
   };
 }
@@ -568,14 +548,15 @@ function smooth(points: Vec2[]): string {
   );
 }
 
-/** Points along the same curve, three to a stretch, so its shadow bends as it does. */
+/** Points along the same curve, six to a stretch, so its shadow bends as it does. */
 const along = (points: Vec3[]): Vec3[] =>
   points.flatMap((to, i) => {
     if (i === 0) return [to];
     const from = points[i - 1];
     const before = points[i - 2] ?? from;
     const after = points[i + 1] ?? to;
-    return [1 / 3, 2 / 3, 1].map((t): Vec3 => {
+    return [1, 2, 3, 4, 5, 6].map((sixths): Vec3 => {
+      const t = sixths / 6;
       const on = (k: 0 | 1 | 2) => {
         const [a, b, c, d] = [before[k], from[k], to[k], after[k]];
         return b + (t / 2) * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
@@ -653,24 +634,28 @@ const area = (points: Vec2[]) =>
     }, 0) / 2,
   );
 
-/** A shadow on a level plane: its corner points there, and its exact outline when it is round. */
+/** A shadow on a level plane: points around it, to measure and cut it, and its true outline. */
 interface Shadow {
   points: Vec2[];
   outline?: string;
 }
 
+const pointsOf = (circles: Circle[]) => hull(circles.flatMap(([x, y, , r]) => circle(x, y, r)));
+
 /** The shadows of a solid on the plane z = `level`: every point above it, pushed away from the light. */
-function shadowsOn({ casts = [], ends }: Solid, level: number): Shadow[] {
-  const fall = (x: number, y: number, z: number): Vec2 => {
-    const up = Math.max(0, z - level);
-    return [x + up * LIGHT[0], y + up * LIGHT[1]];
-  };
-  const spot = ([x, y, z, r]: Circle): Circle => [...fall(x, y, z), level, r];
-  const outline = ends && around(spot(ends[0]), spot(ends[1]));
-  return casts
+const shadowsOn = ({ casts = [] }: Solid, level: number): Shadow[] =>
+  casts
     .filter((piece) => piece.some(([, , z]) => z > level + 1.5))
-    .map((piece) => ({ points: hull(piece.map((point) => fall(...point))), outline }));
-}
+    .map((piece) => {
+      const fallen = piece.map(([x, y, z, r]): Circle => {
+        const up = Math.max(0, z - level);
+        return [x + up * LIGHT[0], y + up * LIGHT[1], level, r];
+      });
+      return {
+        points: pointsOf(fallen),
+        outline: fallen.some(([, , , r]) => r > 0) ? around(fallen) : undefined,
+      };
+    });
 
 /** A solid stands on the lid and hides all of it, as a body hides the tops of its feet. */
 const hides = ({ casts = [], z, wrap }: Solid, lid: Vec2[], level: number): boolean =>
@@ -678,26 +663,50 @@ const hides = ({ casts = [], z, wrap }: Solid, lid: Vec2[], level: number): bool
   z[0] <= level + 0.01 &&
   z[1] > level + 0.01 &&
   casts.some((piece) => {
-    const foot = hull(piece.filter(([, , up]) => up <= level + 0.01).map(([x, y]): Vec2 => [x, y]));
+    const foot = pointsOf(piece.filter(([, , up]) => up <= level + 0.01));
     return area(clipTo(lid, foot)) > area(lid) - 0.5;
   });
 
-/** The outline around two circles on one level: an arc on each, and the two lines that touch both. */
-function around(a: Circle, b: Circle): string {
-  const [way, gap] = [[b[0] - a[0], b[1] - a[1]], Math.hypot(b[0] - a[0], b[1] - a[1])];
-  const arcTo = (r: number, large: boolean, to: string) =>
-    `A${n(r * LONG)} ${n(r * SHORT)} 0 ${large ? 1 : 0} 1 ${to}`;
-  if (gap <= Math.abs(a[3] - b[3])) {
-    const [x, y, z, r] = a[3] > b[3] ? a : b;
-    const [left, right] = [at(x - r, y, z), at(x + r, y, z)];
-    return `M${left}${arcTo(r, false, right)}${arcTo(r, false, left)}Z`;
+/**
+ * The outline around circles on one level: an arc on each one that shows, and
+ * the lines that touch two of them. A line turns once around them all, clockwise
+ * on screen, and passes from circle to circle.
+ */
+function around(circles: Circle[]): string {
+  const once = 2 * Math.PI;
+  // Not along an axis, where two corners reach equally far
+  const start = 1e-4;
+  const reach = ([x, y, , r]: Circle) => x * Math.cos(start) + y * Math.sin(start) + r;
+  /** How far a line that touches `a` at `angle` turns until it touches `b` too. */
+  const turn = (a: Circle, angle: number, b: Circle): number => {
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const lean = (a[3] - b[3]) / Math.hypot(dx, dy);
+    // It never does: `b` lies inside `a`, or is `a`
+    if (!(Math.abs(lean) < 1)) return Infinity;
+    const by = (Math.atan2(dy, dx) - Math.acos(lean) - angle) % once;
+    return by < -1e-9 ? by + once : by;
+  };
+
+  let [on, angle] = [circles.reduce((far, next) => (reach(next) > reach(far) ? next : far)), start];
+  const stops: { on: Circle; angle: number }[] = [];
+  for (;;) {
+    const turns = circles.map((next) => turn(on, angle, next));
+    const by = Math.min(...turns);
+    if (angle + by > start + once) break;
+    on = circles[turns.indexOf(by)];
+    angle += by;
+    stops.push({ on, angle });
   }
-  const lean = (a[3] - b[3]) / gap;
-  const flat = Math.sqrt(1 - lean * lean);
-  const [ux, uy] = [way[0] / gap, way[1] / gap];
-  const touch = ([x, y, z, r]: Circle, side: 1 | -1) =>
-    at(x + r * (ux * lean - side * uy * flat), y + r * (uy * lean + side * ux * flat), z);
-  return `M${touch(a, 1)}${arcTo(a[3], lean > 0, touch(a, -1))}L${touch(b, -1)}${arcTo(b[3], lean < 0, touch(b, 1))}Z`;
+
+  const touch = ([x, y, z, r]: Circle, a: number) => at(x + r * Math.cos(a), y + r * Math.sin(a), z);
+  const arcTo = ([x, y, z, r]: Circle, from: number, to: number) =>
+    r ? `A${n(r * LONG)} ${n(r * SHORT)} 0 ${to - from > Math.PI ? 1 : 0} 1 ${touch([x, y, z, r], to)}` : '';
+  if (!stops.length) return `M${touch(on, 0)}${arcTo(on, 0, Math.PI)}${arcTo(on, Math.PI, once)}Z`;
+  const arcs = stops.map(({ on: circled, angle: from }, i) => {
+    const to = stops[i + 1]?.angle ?? stops[0].angle + once;
+    return touch(circled, from) + arcTo(circled, from, to);
+  });
+  return `M${arcs.join('L')}Z`;
 }
 
 /** The part of a shadow that falls on a lid. One that fits there whole keeps its exact outline. */

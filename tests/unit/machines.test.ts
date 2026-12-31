@@ -130,6 +130,22 @@ describe('shadows', () => {
     expect(caught(slab, box('m', -80, -20, 0, 20, 40, 90))).toHaveLength(1);
   });
 
+  test('a round edge, a rod, and a ball throw a round shadow, and a sharp box a sharp one', () => {
+    const arcs = (solid: Solid) => {
+      const shadow = machine(solid).art.match(/<path class="sh" d="([^"]+)"/)?.[1] ?? '';
+      return Array.from(shadow.matchAll(/a([\d.]+) ([\d.]+)/g), ([, long, short]) => `${long} ${short}`);
+    };
+    // On screen, a level circle of radius 8 is an ellipse of 9.8 by 5.7
+    expect(arcs(box('m', -20, -20, 0, 40, 40, 20, { r: 8 }))).toEqual(Array(6).fill('9.8 5.7'));
+    expect(arcs(box('m', -20, -20, 0, 40, 40, 20))).toEqual([]);
+    const rod: [number, number, number][] = [
+      [0, 0, 0],
+      [0, 0, 60],
+    ];
+    expect(arcs(wire('k', rod, 16))).toEqual(['9.8 5.7', '9.8 5.7']);
+    expect(arcs(ball('a', 0, 0, 8, 8))).toEqual(['9.8 5.7', '9.8 5.7']);
+  });
+
   test('a grounded part takes its shadow along when it moves', () => {
     const { art } = machine(...moves([0, -20, 15], grounded(ball('a', 0, 0, 10, 10))));
     expect(art).toMatch(/<g class="go"[^>]*><path class="st"/);
