@@ -160,7 +160,13 @@ const speculation = JSON.stringify({
     <script is:inline defer src={siteScript}></script>
     {
       import.meta.env.PROD && (
-        <script is:inline defer src={site.analytics.umamiSrc} data-website-id={site.analytics.umamiId} />
+        <script
+          is:inline
+          defer
+          src={site.analytics.umamiSrc}
+          data-website-id={site.analytics.umamiId}
+          data-domains={new URL(site.url).hostname}
+        />
       )
     }
     <slot name="head" />

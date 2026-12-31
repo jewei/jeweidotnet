@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vite-plus/test';
 import { pages } from '../../src/data/pages';
+import { site } from '../../src/site.config';
 import { attr, dist, exists, htmlPages, page, read, resolveLocal, root } from './helpers';
 
 /** The scripts written into a page: the stored theme and the speculation rules. JSON-LD is data. */
@@ -269,6 +270,17 @@ test('the only script files are site.js and analytics (no bundled <script> in co
   }
   const bundled = fs.readdirSync(path.join(dist, '_astro')).filter((file) => /\.m?js$/.test(file));
   expect(bundled, 'Astro bundled client JavaScript; put behaviour in public/site.js').toEqual([]);
+});
+
+test('analytics counts only the real site (keep data-domains: without it, previews and Lighthouse runs count as visits)', () => {
+  const host = new URL(site.url).hostname;
+  for (const [route, doc] of htmlPages) {
+    const trackers = Array.from(doc.querySelectorAll('script[data-website-id]'));
+    expect(
+      trackers.map((script) => attr(script, 'data-domains')),
+      route,
+    ).toEqual([host]);
+  }
 });
 
 test('each page has at most one primary button (the dark key)', () => {
