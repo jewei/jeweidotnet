@@ -104,7 +104,7 @@ const schema = [
         <h1>{title}</h1>
         <p class="article__dek">{description}</p>
         <div class="byline">
-          <Image src={portrait} alt="" width={44} height={44} format="webp" layout="fixed" />
+          <Image src={portrait} alt="" width={44} height={44} format="webp" layout="fixed" loading="eager" />
           <p>
             <a href="/about/" rel="author">{site.author}</a>
             <span class="byline__meta">
