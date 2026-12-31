@@ -8,6 +8,13 @@ import { describe, expect, test } from 'vite-plus/test';
 import { pages } from '../../src/data/pages';
 import { attr, dist, exists, htmlPages, page, read, resolveLocal, root } from './helpers';
 
+/** The scripts written into a page: the stored theme and the speculation rules. JSON-LD is data. */
+const inlineScripts = (doc: Document) =>
+  Array.from(
+    doc.querySelectorAll('script:not([src], [type="application/ld+json"])'),
+    (script) => script.textContent ?? '',
+  );
+
 test('projects link to a built story or their source repository', () => {
   for (const project of Array.from(page('/projects/').querySelectorAll('article.project'))) {
     const links = Array.from(project.querySelectorAll('.project__links a'));
@@ -112,12 +119,15 @@ describe.each(htmlPages)('%s', (_route, doc) => {
     }
   });
 
-  test('has no inline executable scripts (CSP)', () => {
-    for (const script of Array.from(doc.querySelectorAll('script'))) {
-      const type = script.getAttribute('type') ?? '';
-      if (['application/ld+json', 'speculationrules'].includes(type)) continue;
-      expect(script.getAttribute('src'), script.outerHTML.slice(0, 80)).toBeTruthy();
-    }
+  test('the CSP allows its inline scripts by their hashes, and no others', () => {
+    const hashes = inlineScripts(doc).map(
+      (source) => `'sha256-${createHash('sha256').update(source).digest('base64')}'`,
+    );
+    expect(hashes).toHaveLength(2);
+    expect(
+      read('_headers').match(/'sha256-[^']+'/g),
+      'put the received hashes of the scripts in Base.astro into public/_headers and functions/_middleware.js',
+    ).toEqual(hashes);
   });
 });
 
@@ -226,28 +236,25 @@ describe('security headers', () => {
     const fromMiddleware = middleware.match(/'Content-Security-Policy':\s*"([^"]+)"/)?.[1];
     expect(fromHeaders).toBeTruthy();
     expect(fromHeaders).toBe(fromMiddleware);
-    expect(fromHeaders).toContain("'inline-speculation-rules'");
   });
 });
 
 // The scripts keep fixed file names, and caches (the edge, and browsers via the
 // zone's 4-hour TTL) can hold an old copy after a deploy. A content hash in the
 // URL makes every changed script a new URL, so new HTML never runs old JS.
-test('pages load the scripts at a content-versioned URL', () => {
-  for (const file of ['site.js', 'theme.js']) {
-    const hash = createHash('sha256')
-      .update(fs.readFileSync(path.join(dist, file)))
-      .digest('hex')
-      .slice(0, 10);
-    for (const [route, doc] of htmlPages) {
-      const sources = Array.from(doc.querySelectorAll(`script[src^="/${file}"]`), (s) => attr(s, 'src'));
-      expect(sources, route).toEqual([`/${file}?v=${hash}`]);
-    }
+test('pages load site.js at a content-versioned URL', () => {
+  const hash = createHash('sha256')
+    .update(fs.readFileSync(path.join(dist, 'site.js')))
+    .digest('hex')
+    .slice(0, 10);
+  for (const [route, doc] of htmlPages) {
+    const sources = Array.from(doc.querySelectorAll('script[src^="/"]'), (s) => attr(s, 'src'));
+    expect(sources, route).toEqual([`/site.js?v=${hash}`]);
   }
 });
 
-test('the only scripts are theme.js, site.js, and analytics (no bundled <script> in components)', () => {
-  const allowed = /^(\/(theme|site)\.js\?v=[0-9a-f]{10}|https:\/\/cloud\.umami\.is\/script\.js)$/;
+test('the only script files are site.js and analytics (no bundled <script> in components)', () => {
+  const allowed = /^(\/site\.js\?v=[0-9a-f]{10}|https:\/\/cloud\.umami\.is\/script\.js)$/;
   for (const [route, doc] of htmlPages) {
     const sources = Array.from(doc.querySelectorAll('script[src]'), (script) => attr(script, 'src'));
     expect(
@@ -272,10 +279,7 @@ test('every fixed page in src/data/pages.ts builds', () => {
 });
 
 test('client JavaScript stays under 8 KB', () => {
-  const size = ['site.js', 'theme.js'].reduce(
-    (total, file) => total + fs.statSync(path.join(dist, file)).size,
-    0,
-  );
+  const size = fs.statSync(path.join(dist, 'site.js')).size + inlineScripts(page('/')).join('').length;
   expect(size).toBeLessThan(8 * 1024);
 });
 

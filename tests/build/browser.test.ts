@@ -30,6 +30,13 @@ const types: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
+// The policy that Cloudflare sends, so a script it blocks shows up as a console error. This server has no HTTPS.
+const policy = fs
+  .readFileSync(path.join(dist, '_headers'), 'utf8')
+  .match(/Content-Security-Policy: (.+); upgrade-insecure-requests/)?.[1];
+if (!policy)
+  throw new Error('dist/_headers has no Content-Security-Policy that ends in upgrade-insecure-requests');
+
 beforeAll(async () => {
   server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname);
@@ -39,7 +46,10 @@ beforeAll(async () => {
       file = path.join(dist, '404.html');
       status = 404;
     }
-    response.writeHead(status, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
+    response.writeHead(status, {
+      'Content-Type': types[path.extname(file)] ?? 'application/octet-stream',
+      'Content-Security-Policy': policy,
+    });
     fs.createReadStream(file).pipe(response);
   });
   await new Promise<void>((resolve) => server.listen(0, resolve));

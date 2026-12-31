@@ -1,5 +1,5 @@
 // Site behaviour: theme toggle, code copy, the home page's clock and eyes. No dependencies.
-// Loaded with `defer` on every page. With theme.js it must stay under 8 KB.
+// Loaded with `defer` on every page. It must stay under 8 KB.
 (function () {
   var root = document.documentElement;
   var media = window.matchMedia('(prefers-color-scheme: dark)');
