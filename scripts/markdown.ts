@@ -53,6 +53,12 @@ td.addRule('skip', {
   replacement: () => '',
 });
 
+// 2<sup>63</sup> → 2⁶³. Without this it would read 263.
+td.addRule('exponent', {
+  filter: (node) => node.nodeName === 'SUP',
+  replacement: (content) => content.replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)]),
+});
+
 td.addRule('post-row', {
   filter: (node) => node.nodeName === 'LI' && node.hasAttribute('data-md-post'),
   replacement: (_content, node) => {

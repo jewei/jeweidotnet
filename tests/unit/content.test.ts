@@ -100,6 +100,14 @@ describe('blog posts', () => {
     },
   );
 
+  // The text font has ¹²³ and no other raised digits, so 2⁶³ would mix two fonts.
+  test.each(posts.map((post) => [post.file, post]))(
+    '%s: exponents are written as 2<sup>63</sup>, not 2⁶³',
+    (_file, post) => {
+      expect(post.body.match(/[⁰¹²³⁴-⁹]+/g) ?? []).toEqual([]);
+    },
+  );
+
   test('slugs do not collide with fixed pages', () => {
     const reserved = new Set([
       'blog',

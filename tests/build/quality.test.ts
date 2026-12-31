@@ -81,6 +81,19 @@ describe.each(htmlPages)('%s', (_route, doc) => {
     for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
   });
 
+  // Markdown bodies get these from Astro; titles, descriptions, and .astro text do not.
+  test('text uses typographic quotes: ’ “ ” (straight ones are for code)', () => {
+    const straight = Array.from(doc.querySelectorAll('title, body *'))
+      .filter((el) => !el.closest('code, pre, kbd, samp, script, style'))
+      // The parser splits text at every entity, so `it&#39;s` is three nodes: join them again.
+      .map((el) =>
+        Array.from(el.childNodes, (node) => (node.nodeType === 3 ? node.textContent : '\n')).join(''),
+      )
+      .flatMap((text) => text.split('\n'))
+      .filter((text) => /\w['"]|['"]\w/.test(text));
+    expect(straight).toEqual([]);
+  });
+
   test('every internal link and asset resolves', () => {
     const refs = [
       ...Array.from(doc.querySelectorAll('a[href^="/"]'), (a) => attr(a, 'href')),
