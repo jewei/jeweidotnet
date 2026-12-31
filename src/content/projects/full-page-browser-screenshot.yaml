@@ -2,8 +2,6 @@ order: 7
 name: Full Page
 category: Browser extension
 summary: A Brave extension that captures a complete web page as one PNG, with a local preview and no image uploads.
-image: ../../assets/content/full-page-cover.webp
-imageAlt: Full Page cover with a screenshot preview of a complete sample page and a Download PNG button.
 stack: [JavaScript, Manifest V3, Brave]
 status: Source available
 story: /full-page-browser-screenshot/

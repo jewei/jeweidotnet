@@ -14,19 +14,17 @@ const isRule = (node: { type: string }): node is Rule => node.type === 'rule';
 import { describe, expect, test } from 'vite-plus/test';
 
 const root = path.resolve(__dirname, '../..');
-const src = path.join(root, 'src');
 const TOKENS = 'src/styles/tokens.css';
 
-function filesUnder(dir: string): string[] {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return filesUnder(full);
-    return /\.(css|astro)$/.test(entry.name) ? [full] : [];
-  });
+function filesIn(dir: string, name: RegExp): string[] {
+  return fs
+    .readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' })
+    .filter((file) => name.test(file))
+    .map((file) => path.join(root, dir, file));
 }
 
 /** Every stylesheet as [repo-relative file, parsed CSS]. */
-const sheets = filesUnder(src).flatMap((file) => {
+const sheets = filesIn('src', /\.(css|astro)$/).flatMap((file) => {
   const rel = path.relative(root, file);
   const raw = fs.readFileSync(file, 'utf8');
   const blocks = file.endsWith('.css')
@@ -90,6 +88,35 @@ describe('tokens only', () => {
   });
 });
 
+describe('custom properties', () => {
+  const sources = [
+    ...filesIn('src', /\.(css|astro|ts)$/),
+    ...filesIn('public', /\.js$/),
+    path.join(root, 'astro.config.mjs'),
+  ].map((file) => fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+  const all = sources.join('\n');
+  const used = new Set(Array.from(all.matchAll(/var\(\s*(--[\w-]+)/g), ([, name]) => name));
+
+  test('every var(--name) has a definition (a typo is silently ignored by the browser)', () => {
+    // Defined in CSS or a style attribute (`--b${n}:` counts for --b0, --b1, …),
+    // by Astro's font API, by site.js, or by Shiki.
+    const definition = /(--[\w-]+)(?:\$\{\w+\})?\s*:|cssVariable: '(--[\w-]+)'|setProperty\('(--[\w-]+)'/g;
+    const defined = new Set(Array.from(all.matchAll(definition), (match) => match.slice(1).find(Boolean)));
+    const unknown = [...used]
+      .filter((name) => !defined.has(name) && !defined.has(name.replace(/\d+$/, '')))
+      .filter((name) => !name.startsWith('--shiki-'));
+    expect(unknown).toEqual([]);
+  });
+
+  test('every token in tokens.css is used (delete the ones that are not)', () => {
+    const tokens = Array.from(
+      fs.readFileSync(path.join(root, TOKENS), 'utf8').matchAll(/^\s*(--[\w-]+)\s*:/gm),
+      ([, name]) => name,
+    );
+    expect(tokens.filter((name) => !used.has(name))).toEqual([]);
+  });
+});
+
 describe('design rules', () => {
   test('--accent-mark is decorative: never the colour of text (list markers excepted)', () => {
     const found = declarations()
@@ -108,11 +135,10 @@ describe('design rules', () => {
     expect(found).toEqual([]);
   });
 
-  test('pill corners (999px) only on the theme switch in Header.astro', () => {
+  test('no pill corners (999px): corners are --radius-1, --radius-2, or --radius-3', () => {
     const found = declarations()
       .filter(({ decl }) => decl.prop.startsWith('border') && decl.prop.endsWith('radius'))
-      .filter(({ decl }) => /\b999(px|rem)\b/.test(decl.value))
-      .filter(({ file }) => file !== 'src/components/Header.astro')
+      .filter(({ decl }) => /\b9{3,}(px|rem)\b/.test(decl.value))
       .map(({ file, decl }) => where(file, decl));
     expect(found).toEqual([]);
   });

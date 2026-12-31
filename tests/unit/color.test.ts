@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from 'vite-plus/test';
+import { describe, expect, test } from 'vite-plus/test';
 import { oklchToHex, tokenHex } from '../../src/lib/color';
 
 const tokens = fs.readFileSync(path.resolve(__dirname, '../../src/styles/tokens.css'), 'utf8');
@@ -21,6 +21,7 @@ test('oklchToHex converts OKLCH to sRGB hex', () => {
   expect(oklchToHex('oklch(71% 0.185 48)')).toBe('#fa761b');
   expect(oklchToHex('oklch(15% 0.01 50)')).toBe('#0f0a08');
   expect(oklchToHex('oklch(100% 0 0)')).toBe('#ffffff');
+  expect(oklchToHex('oklch(100% 0 0 / 0.2)')).toBe('#ffffff33');
   expect(() => oklchToHex('#ffffff')).toThrow(/not an oklch/);
 });
 
@@ -32,6 +33,34 @@ test('tokenHex reads the token itself: not a comment, not a longer name', () => 
   expect(() => tokenHex(css, 'no-such-token')).toThrow(/no --no-such-token/);
 });
 
-test('the signal and its ink reach 7:1, as the social cards need', () => {
-  expect(contrast(tokenHex(tokens, 'signal'), tokenHex(tokens, 'on-signal'))).toBeGreaterThanOrEqual(7);
+test('tokenHex reads one half of light-dark(), and both themes share any other value', () => {
+  const css = ':root { --bg: light-dark(oklch(100% 0 0), oklch(0% 0 0)); --a1: oklch(71% 0.185 48); }';
+  expect(tokenHex(css, 'bg')).toBe('#ffffff');
+  expect(tokenHex(css, 'bg', 'dark')).toBe('#000000');
+  expect(tokenHex(css, 'a1', 'dark')).toBe(tokenHex(css, 'a1'));
+});
+
+// The ratios that tokens.css promises. Text never drops below 7:1 (WCAG AAA).
+describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
+  test.each([
+    ['fg', 11],
+    ['fg-2', 8],
+    ['fg-3', 7],
+    ['accent', 7],
+  ] as const)('--%s reaches %s:1 on every surface', (text, ratio) => {
+    for (const surface of ['bg', 'bg-raised', 'bg-sunken', 'code']) {
+      const found = contrast(tokenHex(tokens, text, theme), tokenHex(tokens, surface, theme));
+      expect(found, `--${text} on --${surface}`).toBeGreaterThanOrEqual(ratio);
+    }
+  });
+
+  // WCAG 1.4.11: the parts of a control reach 3:1 against what is next to them
+  test.each([
+    ['a1', 'k3'],
+    ['m2', 'k3'],
+    ['focus', 'bg'],
+  ])('--%s reaches 3:1 on --%s (theme switch, focus ring)', (part, behind) => {
+    const colour = (name: string) => tokenHex(tokens, name === 'focus' ? 'fg' : name, theme);
+    expect(contrast(colour(part), colour(behind))).toBeGreaterThanOrEqual(3);
+  });
 });

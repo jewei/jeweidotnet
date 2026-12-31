@@ -1,190 +1,168 @@
 ---
 /**
- * Project card for /projects/: cover, meta, name, summary, a spec list,
- * and every project link. The home page uses ProjectList instead.
+ * One project on /projects/, like a line in a parts catalogue: its machine,
+ * its name and summary with every link, and its specification.
+ * The home page uses ProjectList instead.
  */
-import { Image } from 'astro:assets';
+import Machine from './Machine.astro';
 import type { Project } from '../lib/projects';
-import Icon from './Icon.astro';
 
 interface Props {
   project: Project;
-  headingLevel?: 2 | 3;
-  eager?: boolean;
 }
 
-const { project, headingLevel = 3, eager = false } = Astro.props;
+const { project } = Astro.props;
 const p = project.data;
-const Heading = `h${headingLevel}` as const;
+const spec = [
+  ['Kind', p.category],
+  ['Runs on', p.platform],
+  ['Built with', p.stack.join(', ')],
+  ['Status', p.status],
+].flatMap(([label, value]) => (value ? [{ label, value }] : []));
 ---
 
-<article class="project plate" id={project.id}>
-  <div class="project__media">
-    <Image
-      src={p.image}
-      alt={p.imageAlt}
-      widths={[480, 720, 960, 1280]}
-      sizes="(min-width: 64rem) 40rem, calc(100vw - 2.5rem)"
-      layout="none"
-      format="webp"
-      quality={82}
-      loading={eager ? 'eager' : 'lazy'}
-      fetchpriority={eager ? 'high' : 'auto'}
-      decoding="async"
-    />
-  </div>
-  <div class="project__body">
-    <p class="project__meta label">{p.category} <span aria-hidden="true">·</span> {p.status}</p>
-    <Heading class="project__name">
+<article class="project" id={project.id}>
+  <Machine drawing={project.machine} />
+  <div class="project__text">
+    <h2 class="project__name">
       <a href={project.primaryUrl} data-external={!project.storyUrl || undefined}>{p.name}</a>
-    </Heading>
+    </h2>
     <p class="project__summary">{p.summary}</p>
-
-    <dl class="project__spec">
-      <div>
-        <dt>Stack</dt>
-        <dd>{p.stack.join(', ')}</dd>
-      </div>
-      {
-        p.platform && (
-          <div>
-            <dt>Platform</dt>
-            <dd>{p.platform}</dd>
-          </div>
-        )
-      }
-      <div>
-        <dt>Language</dt>
-        <dd>{p.language.join(', ')}</dd>
-      </div>
-    </dl>
     <ul class="project__links" role="list">
       {
         project.storyUrl && (
           <li>
-            <a class="arrow-link" href={project.storyUrl}>
-              <span>Write-up</span>
-              <Icon name="arrow-right" />
-            </a>
+            <a class="link" href={project.storyUrl}>Write-up</a>
           </li>
         )
       }
       {
         p.links.map((link) => (
           <li>
-            <a class="arrow-link" href={link.href} data-external>
-              <span>{link.label}</span>
-              <Icon name="arrow-up-right" />
+            <a class="link" href={link.href} data-external>
+              {link.label}
             </a>
           </li>
         ))
       }
     </ul>
   </div>
+  <dl class="project__spec">
+    {
+      spec.map(({ label, value }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))
+    }
+  </dl>
 </article>
 
 <style>
-  /* Each project is a plate: the cover print and its spec sheet */
   .project {
     display: grid;
-    gap: var(--space-5);
-    align-content: start;
-    padding: var(--plate-pad);
-    scroll-margin-top: var(--space-6);
+    gap: var(--space-4) var(--space-6);
+    align-items: center;
+    padding-block: var(--space-6);
+    scroll-margin-top: var(--space-5);
   }
 
-  .project__media {
-    display: block;
-    overflow: hidden;
-    border-radius: var(--radius-2);
-    background: var(--bg-sunken);
-    outline: 1px solid var(--line);
-    outline-offset: -1px;
-    aspect-ratio: 16 / 10;
+  .project + .project {
+    border-top: var(--hairline);
   }
 
-  .project__media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 600ms var(--ease);
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .project:hover .project__media img {
-      transform: scale(1.015);
-    }
-  }
-
-  .project__meta {
-    margin-bottom: var(--space-2);
+  .project > :global(.machine) {
+    max-width: 17rem;
   }
 
   .project__name {
-    font-family: var(--sans);
     font-size: var(--step-3);
-    font-weight: 800;
-    letter-spacing: var(--tracking-display);
-    line-height: 1.1;
+    line-height: 1;
   }
 
   .project__name a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.14em;
+    transition: text-decoration-color var(--dur-1) var(--ease);
   }
 
-  .project__name a:hover,
-  .project:hover .project__name a {
-    text-decoration: underline;
+  .project__name a:hover {
     text-decoration-color: var(--accent-mark);
-    text-decoration-thickness: 2px;
   }
 
   .project__summary {
-    margin-top: var(--space-2);
+    max-width: 34rem;
+    margin-top: var(--space-1);
     color: var(--fg-2);
-    max-width: 36rem;
-  }
-
-  .project__spec {
-    display: grid;
-    margin-top: var(--space-5);
-    border-top: var(--hairline);
-    font-size: var(--step--1);
-  }
-
-  .project__spec div {
-    display: grid;
-    grid-template-columns: 6.5rem 1fr;
-    gap: var(--space-4);
-    padding-block: var(--space-3);
-    border-bottom: var(--hairline);
-  }
-
-  .project__spec dt {
-    font-family: var(--mono);
-    font-size: var(--step--3);
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--fg-3);
-    padding-top: 0.15em;
   }
 
   .project__links {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-5);
-    margin-top: var(--space-4);
+    margin-top: var(--space-2);
   }
 
-  @media (min-width: 64rem) {
+  .project__spec {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+
+  .project__spec div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .project__spec dt {
+    color: var(--fg-3);
+  }
+
+  /* A value that needs two lines never leaves one word on the second */
+  .project__spec dd {
+    text-wrap: balance;
+  }
+
+  @media (min-width: 46rem) {
     .project {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    }
+
+    .project > :global(.machine) {
+      grid-row: span 2;
+      max-width: none;
+    }
+
+    .project__text {
+      align-self: end;
+    }
+
+    .project__spec {
+      align-self: start;
+    }
+  }
+
+  @media (min-width: 68rem) {
+    .project {
+      grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 20rem);
       gap: var(--space-7);
-      align-items: center;
+    }
+
+    .project > :global(.machine) {
+      grid-row: auto;
+    }
+
+    .project__text,
+    .project__spec {
+      align-self: center;
     }
   }
 </style>

@@ -1,5 +1,5 @@
 ---
-title: "A PHP engineer's 2026 with coding agents"
+title: A PHP engineer’s 2026 with coding agents
 description: "After fifteen years of PHP, my top GitHub languages in 2026 were Swift and Go. Here is how coding agents changed what I build."
 pubDate: "2026-12-04T00:00:00.000+08:00"
 tags: ["ai", "open-source", "php"]

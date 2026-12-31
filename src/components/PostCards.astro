@@ -1,0 +1,150 @@
+---
+/**
+ * Posts as a grid of cards: machine, title, summary, date, and topics. The
+ * whole card is one link. On small screens a card is a row, so a long list
+ * stays easy to scan.
+ */
+import Machine from './Machine.astro';
+import { formatDate, postUrl, type Post } from '../lib/posts';
+import { topicName, type TopicKey } from '../data/topics';
+
+interface Props {
+  posts: Post[];
+  headingLevel?: 2 | 3;
+  /** Leave this topic out of each card (on the topic's own page). */
+  currentTopic?: TopicKey;
+}
+
+const { posts, headingLevel = 3, currentTopic } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+<ol class="shelf" role="list">
+  {
+    posts.map((post) => (
+      <li class="card" data-md-post>
+        <Machine drawing={post.machine} />
+        <div class="card__text">
+          <Heading>
+            <a href={postUrl(post)}>{post.data.title}</a>
+          </Heading>
+          <p class="card__summary">{post.data.description}</p>
+          <div class="card__meta">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate.short(post.data.pubDate)}</time>
+            <span>
+              {post.data.tags
+                .filter((tag) => tag !== currentTopic)
+                .map(topicName)
+                .join(', ')}
+            </span>
+            {post.data.draft && <strong>Draft</strong>}
+          </div>
+        </div>
+      </li>
+    ))
+  }
+  <slot />
+</ol>
+
+<style>
+  .card {
+    --title: 1.25rem;
+    --title-leading: var(--leading-snug);
+    --summary: var(--step--1);
+    --summary-gap: var(--space-2);
+  }
+
+  .card__text {
+    min-width: 0;
+  }
+
+  .card :is(h2, h3) {
+    font-size: var(--title);
+    line-height: var(--title-leading);
+  }
+
+  .card__summary {
+    max-width: 32rem;
+    margin-top: var(--summary-gap);
+    font-size: var(--summary);
+    line-height: 1.5;
+    color: var(--fg-2);
+  }
+
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    margin-top: var(--space-2);
+    font-size: var(--step--2);
+    color: var(--fg-3);
+  }
+
+  @media (min-width: 42rem) {
+    .card {
+      --title: var(--step-2);
+      --summary: var(--step-0);
+    }
+
+    .card__meta {
+      font-size: var(--step--1);
+    }
+  }
+
+  /*
+   * Every row is full: wide cards make up for the cells that the last row misses.
+   * In two columns that is the first of an odd number of cards. In three it is the
+   * first, and the last but one as well when two cells are missing. The tray on the
+   * home page is a cell in three columns, and a row of its own in two.
+   */
+  @media (42rem <= width < 64rem) {
+    .card:first-child:nth-last-child(odd of .card) {
+      --title: var(--step-3);
+      --title-leading: 1.02;
+      --summary: var(--step-1);
+      --summary-gap: var(--space-4);
+
+      grid-column: span 2;
+      grid-template: auto / subgrid;
+      column-gap: normal;
+      align-items: center;
+
+      & :global(.machine) {
+        align-self: center;
+      }
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .card:first-child:not(:nth-last-child(3n)),
+    .card:first-child:nth-last-child(3n + 1) ~ .card:nth-last-child(2) {
+      --title: var(--step-3);
+      --title-leading: 1.02;
+      --summary: var(--step-1);
+      --summary-gap: var(--space-4);
+
+      grid-column: span 2;
+      grid-template: auto / subgrid;
+      column-gap: normal;
+      align-items: center;
+
+      & :global(.machine) {
+        align-self: center;
+      }
+    }
+
+    /* A card on its own takes all three */
+    .card:first-child:last-child {
+      grid-column: 1 / -1;
+
+      & .card__text {
+        grid-column: 2 / -1;
+      }
+    }
+
+    /* The second one has its machine on the right */
+    .card:first-child:nth-last-child(3n + 1) ~ .card:nth-last-child(2) .card__text {
+      order: -1;
+    }
+  }
+</style>

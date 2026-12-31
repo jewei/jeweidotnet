@@ -1,13 +1,16 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { TopicKey } from '../data/topics';
+import { type Drawing, postMachine } from '../machines';
 import { site } from '../site.config';
 
 type Entry = CollectionEntry<'blog'>;
 
-/** A published post with its catalogue number. */
+/** A published post with its catalogue number and its machine. */
 export type Post = Entry & {
   /** Position in publication order, oldest first: "007". Shown as "No. 007". */
   number: string;
+  /** The picture on its card, its article, and its social card. */
+  machine: Drawing;
 };
 
 /**
@@ -20,19 +23,21 @@ function oldestFirst(a: Entry, b: Entry): number {
 }
 
 /**
- * Published posts, newest first, each with its catalogue number. Drafts never
- * leave this function. Numbering happens here, once, so no page can show a
- * post without one.
+ * Published posts, newest first. Drafts never leave this function. Numbers and
+ * machines are given out here, once, so no page can show a post without them.
  */
 export async function getPosts(): Promise<Post[]> {
   const entries = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
   return entries
     .sort(oldestFirst)
-    .map((entry, index) => ({ ...entry, number: String(index + 1).padStart(3, '0') }))
+    .map((entry, index) => {
+      const number = String(index + 1).padStart(3, '0');
+      return { ...entry, number, machine: postMachine(postSlug(entry), entry.data.tags[0], number) };
+    })
     .reverse();
 }
 
-export function postSlug(post: Post): string {
+export function postSlug(post: Entry): string {
   return post.id.replace(/\.mdx?$/, '');
 }
 
@@ -71,12 +76,9 @@ const longDate = new Intl.DateTimeFormat('en-US', {
   timeZone: site.timeZone,
 });
 
-const yearOnly = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: site.timeZone });
-
 export const formatDate = {
   short: (date: Date) => shortDate.format(date),
   long: (date: Date) => longDate.format(date),
-  year: (date: Date) => Number(yearOnly.format(date)),
 };
 
 const stopWords = new Set(
@@ -95,7 +97,7 @@ function terms(post: Post): Set<string> {
   );
 }
 
-/** Rank by shared topics, then shared title and description terms, then recency. */
+/** The posts nearest to this one: by shared topics, then shared title and description terms, then recency. */
 export function relatedPosts(post: Post, posts: Post[], limit = 3): Post[] {
   const tags = new Set(post.data.tags);
   const own = terms(post);
@@ -107,7 +109,6 @@ export function relatedPosts(post: Post, posts: Post[], limit = 3): Post[] {
         candidate.data.tags.filter((tag) => tags.has(tag)).length * 10 +
         [...terms(candidate)].filter((term) => own.has(term)).length,
     }))
-    .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score || oldestFirst(b.candidate, a.candidate))
     .slice(0, limit)
     .map(({ candidate }) => candidate);
@@ -118,13 +119,4 @@ export function topicCounts(posts: Post[]): [TopicKey, number][] {
   const counts = new Map<TopicKey, number>();
   for (const post of posts) for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-}
-
-export function groupByYear(posts: Post[]): [number, Post[]][] {
-  const years = new Map<number, Post[]>();
-  for (const post of posts) {
-    const year = formatDate.year(post.data.pubDate);
-    years.set(year, [...(years.get(year) ?? []), post]);
-  }
-  return [...years];
 }

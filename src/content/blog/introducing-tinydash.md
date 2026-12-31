@@ -5,8 +5,6 @@ pubDate: "2026-10-08T00:00:00.000+08:00"
 updatedDate: "2026-10-18T00:00:00.000+08:00"
 tags: ["open-source", "macos"]
 draft: false
-image: ../../assets/content/introducing-tinydash-og-image.jpg
-imageAlt: "The TinyDash icon, name, and tagline next to the launcher with apps on the left and clock, weather, and focus timer widgets on the right"
 ---
 
 TinyDash is a keyboard-first launcher for macOS, Windows, and Linux. It's the successor to [Bopop](/bopop-press-type-go/), my macOS-only launcher.

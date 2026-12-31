@@ -2,14 +2,15 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import Icon from '../components/Icon.astro';
 import { ogPath, pages } from '../data/pages';
+import { pageMachines } from '../machines';
 import { site } from '../site.config';
 import { getProjects, projectSchema } from '../lib/projects';
 import { absolute, breadcrumbSchema } from '../lib/seo';
 
 const page = pages.projects;
 const projects = await getProjects();
+const items = await Promise.all(projects.map(projectSchema));
 
 const schema = [
   {
@@ -20,12 +21,8 @@ const schema = [
     mainEntity: {
       '@type': 'ItemList',
       name: `Software projects by ${site.author}`,
-      numberOfItems: projects.length,
-      itemListElement: projects.map((project, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        item: projectSchema(project),
-      })),
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, item })),
     },
   },
   breadcrumbSchema([
@@ -37,33 +34,22 @@ const schema = [
 
 <Base title={page.title} description={page.description} image={ogPath('projects')} schema={schema}>
   <div class="wrap">
-    <PageHeader
-      label={`${projects.length} projects`}
-      title={page.title}
-      lede={page.card}
-    >
-      <p class="more">
-        <a class="arrow-link" href={site.profiles.github} data-external>
-          <span>More on GitHub</span><Icon name="arrow-up-right" />
-        </a>
-      </p>
+    <PageHeader title={page.title} lede={page.card} machine={pageMachines.projects}>
+      <p class="more"><a class="link" href={site.profiles.github} data-external>More on GitHub</a></p>
     </PageHeader>
-
-    <h2 class="sr-only">All projects</h2>
     <div class="list">
-      {projects.map((project, index) => <ProjectCard project={project} eager={index === 0} />)}
+      {projects.map((project) => <ProjectCard project={project} />)}
     </div>
   </div>
 </Base>
 
 <style>
   .more {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
   }
 
   .list {
     display: grid;
-    gap: var(--section);
-    margin-top: var(--section);
+    margin-top: var(--space-7);
   }
 </style>

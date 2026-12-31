@@ -30,6 +30,13 @@ const types: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
+// The policy that Cloudflare sends, so a script it blocks shows up as a console error. This server has no HTTPS.
+const policy = fs
+  .readFileSync(path.join(dist, '_headers'), 'utf8')
+  .match(/Content-Security-Policy: (.+); upgrade-insecure-requests/)?.[1];
+if (!policy)
+  throw new Error('dist/_headers has no Content-Security-Policy that ends in upgrade-insecure-requests');
+
 beforeAll(async () => {
   server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname);
@@ -39,7 +46,10 @@ beforeAll(async () => {
       file = path.join(dist, '404.html');
       status = 404;
     }
-    response.writeHead(status, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
+    response.writeHead(status, {
+      'Content-Type': types[path.extname(file)] ?? 'application/octet-stream',
+      'Content-Security-Policy': policy,
+    });
     fs.createReadStream(file).pipe(response);
   });
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -54,8 +64,17 @@ afterAll(async () => {
   server?.close();
 });
 
-async function open(route: string, width = 1280, colorScheme: 'light' | 'dark' = 'light') {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme });
+async function open(
+  route: string,
+  width = 1280,
+  colorScheme: 'light' | 'dark' = 'light',
+  reducedMotion: 'reduce' | 'no-preference' = 'no-preference',
+) {
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    colorScheme,
+    reducedMotion,
+  });
   await context.route(/umami|cloudflareinsights/, (route) =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }),
   );
@@ -77,7 +96,7 @@ const routes = [
   '/collections/',
   '/claude-code-tips/',
   '/contact/',
-  // A summary with a long ID that cannot break: user_01h455vb4pex5vsknk084sn02q
+  // Long IDs in the text: user_01h455vb4pex5vsknk084sn02q
   '/introducing-typeid-php/',
   // Three topics stacked in the facts rail
   '/bopop-press-type-go/',
@@ -589,6 +608,43 @@ describe('home portrait', () => {
   });
 });
 
+describe('reading progress', () => {
+  // Ending the scroll-driven animation at once (as base.css does for reduced
+  // motion) leaves a full bar at the top of the page.
+  test.each(['no-preference', 'reduce'] as const)(
+    'motion %s: the bar is empty at the top of the page',
+    async (motion) => {
+      const { page, context } = await open('/claude-code-tips/', 1280, 'light', motion);
+      const width = () => page.locator('.progress').evaluate((bar) => bar.getBoundingClientRect().width);
+      expect(await width()).toBeLessThan(1);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      const drawn = await page
+        .locator('.progress')
+        .evaluate((bar) => getComputedStyle(bar).display !== 'none');
+      if (drawn) await expect.poll(width).toBeGreaterThan(1270);
+      await context.close();
+    },
+  );
+});
+
+describe('headings', () => {
+  // This post has text, a table, and a code block under its headings
+  test('a heading stays close to what it heads (add a new kind of box to "heading + box" in prose.css)', async () => {
+    const { page, context } = await open('/database-primary-key/', 1440);
+    const gaps = await page.locator('.prose :is(h2, h3, h4) + *').evaluateAll((blocks) =>
+      blocks.map((block) => ({
+        block: block.className || block.localName,
+        gap:
+          block.getBoundingClientRect().top -
+          (block.previousElementSibling?.getBoundingClientRect().bottom ?? 0),
+      })),
+    );
+    expect(new Set(gaps.map(({ block }) => block))).toEqual(new Set(['p', 'table-scroll', 'code']));
+    expect(gaps.filter(({ gap }) => gap > 24)).toEqual([]);
+    await context.close();
+  });
+});
+
 describe('article contents', () => {
   // WebKit has no :target-current yet: the list shows no tick there.
   test.skipIf(inWebKit)('marks the section in view', async () => {
@@ -641,30 +697,65 @@ describe('article rail', () => {
   });
 });
 
-describe('post list', () => {
-  // The whole row links to the post. Only the topic links take
-  // their own clicks: the space beside them reaches the row's link.
-  test('a click beside the topics opens the post', async () => {
-    const { page, context } = await open('/blog/', 1280);
+describe('post cards', () => {
+  // One link covers the whole card: the machine, the summary, the date.
+  test.each([390, 1280])('at %spx, a click anywhere on a card opens its post', async (width) => {
+    const { page, context } = await open('/blog/', width);
     const { probed, dead } = await page.evaluate(() => {
       let probed = 0;
-      const dead = Array.from(document.querySelectorAll('.ledger__topics')).flatMap((topics) => {
-        topics.scrollIntoView({ block: 'center' });
-        const strip = topics.getBoundingClientRect();
-        const end = Math.max(
-          ...Array.from(topics.querySelectorAll('a'), (a) => a.getBoundingClientRect().right),
-        );
-        if (end + 8 > strip.right - 1) return [];
-        probed++;
-        const hit = document.elementFromPoint(end + 8, strip.top + strip.height / 2);
-        const title = topics.closest('.ledger__row')?.querySelector('.ledger__title a');
-        return hit && hit === title ? [] : [title?.textContent?.trim().slice(0, 24) ?? '?'];
+      const dead = Array.from(document.querySelectorAll('.card')).flatMap((card) => {
+        card.scrollIntoView({ block: 'center' });
+        const link = card.querySelector(':is(h2, h3) a');
+        return ['.machine', ':is(h2, h3)', '.card__summary', '.card__meta'].flatMap((part) => {
+          const box = card.querySelector(part)?.getBoundingClientRect();
+          if (!box) return [`${part} is missing`];
+          // The middle, and a point near the end of the box, past its last words
+          return [
+            [box.left + box.width / 2, box.top + box.height / 2],
+            [box.right - 4, box.bottom - 4],
+          ].flatMap(([x, y]) => {
+            if (y < 0 || y > innerHeight || x > innerWidth) return [];
+            probed++;
+            const hit = document.elementFromPoint(x, y);
+            return hit && hit === link ? [] : [`${part} of "${link?.textContent?.trim().slice(0, 24)}"`];
+          });
+        });
       });
       return { probed, dead };
     });
-    // A row with no space beside its topics is skipped, but the test must probe some
-    expect(probed).toBeGreaterThan(0);
+    expect(probed).toBeGreaterThan(50);
     expect(dead).toEqual([]);
+    await context.close();
+  });
+
+  // Wide cards take the cells that the last row misses (PostCards.astro). The
+  // cards go one by one, so this holds for any number of posts.
+  test.each([
+    ['/', 768],
+    ['/', 1280],
+    ['/blog/', 768],
+    ['/blog/', 1280],
+  ])('%s at %spx: every row of cards is full, for any number of posts', async (route, width) => {
+    const { page, context } = await open(route, width);
+    const { counts, holes } = await page.evaluate(() => {
+      const shelf = document.querySelector('.shelf:has(.card)');
+      if (!shelf) throw new Error('The page has no shelf of cards');
+      const { right } = shelf.getBoundingClientRect();
+      const holes: string[] = [];
+      let counts = 0;
+      for (; shelf.lastElementChild; shelf.lastElementChild.remove()) {
+        counts++;
+        const cells = Array.from(shelf.children, (cell) => cell.getBoundingClientRect());
+        cells.forEach((cell, i) => {
+          const next = cells[i + 1];
+          const endsRow = !next || next.left <= cell.left;
+          if (endsRow && right - cell.right > 1) holes.push(`after cell ${i + 1} of ${cells.length}`);
+        });
+      }
+      return { counts, holes };
+    });
+    expect(counts).toBeGreaterThan(6);
+    expect(holes).toEqual([]);
     await context.close();
   });
 });
@@ -758,7 +849,7 @@ async function contrastOf(page: Page, selector: string) {
       return Array.from(canvas.getImageData(0, 0, 1, 1).data);
     };
     const rgb = (color: string) => rgba(color).slice(0, 3);
-    // Text sits on the nearest opaque background: a plate, a signal plate, or the page.
+    // Text sits on the nearest opaque background: a button, a box, or the page.
     let surface: Element | null = el;
     while (surface && rgba(getComputedStyle(surface).backgroundColor)[3] < 255)
       surface = surface.parentElement;
@@ -780,7 +871,12 @@ describe('contrast (WCAG AAA for text)', () => {
     '%s theme: body, secondary, and meta text reach 7:1',
     async (scheme) => {
       const { page, context } = await open('/blog/', 1280, scheme);
-      for (const selector of ['.ledger__title a', '.ledger__summary', '.ledger__meta time', '.label']) {
+      for (const selector of [
+        '.card :is(h2, h3) a',
+        '.card__summary',
+        '.card__meta time',
+        '.topic-nav a span',
+      ]) {
         expect(await contrastOf(page, selector), selector).toBeGreaterThanOrEqual(7);
       }
       await context.close();
@@ -800,7 +896,7 @@ const codeRoutes = fs
   .map((file) => `/${path.dirname(file)}/`.replace('/./', '/'));
 
 describe('code token contrast', () => {
-  // Shiki's high-contrast themes are close to 7:1 on --bg-sunken; colours
+  // Shiki's high-contrast themes are close to 7:1 on the well (--code); colours
   // below it are remapped in src/lib/markdown.ts (contrastFixes).
   test.each(['light', 'dark'] as const)(
     '%s theme: every code token reaches 7:1 on the code well',

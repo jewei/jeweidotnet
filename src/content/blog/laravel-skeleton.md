@@ -4,8 +4,6 @@ description: "My opinionated Laravel starter template with Pest, Pint, Rector, s
 pubDate: "2023-08-12T16:00:00.000Z"
 updatedDate: "2024-09-22T16:30:30.000Z"
 tags: ["open-source"]
-image: ../../assets/content/laravel-skeleton-1.png
-imageAlt: "Laravel Skeleton project card with Jewei's portrait and repository statistics."
 ---
 
 ![Laravel Skeleton project screenshot](../../assets/content/laravel-skeleton-1.png)

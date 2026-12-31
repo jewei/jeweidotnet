@@ -4,8 +4,6 @@ description: "A Brave extension that captures a complete web page as one PNG, wi
 pubDate: "2026-09-05T00:00:00.000+08:00"
 updatedDate: "2026-09-06T00:00:00.000+08:00"
 tags: ["browser-extensions"]
-image: ../../assets/content/full-page-cover.webp
-imageAlt: "Full Page cover with a screenshot preview of a complete sample page and a Download PNG button."
 ---
 
 I built [Full Page](https://github.com/jewei/browser-screenshot), a Brave extension that saves a complete web page as one PNG. It works with the tab you already have open. If you're signed in, it captures that view, with your current zoom and theme.

@@ -22,6 +22,13 @@ describe('Markdown copies', () => {
     expect(markdown).toContain('```\nc\n\n\nd\n```');
   });
 
+  test('an exponent stays raised, in text and in a table', () => {
+    expect(htmlToMarkdown('<h1>Post</h1><p>Up to 2<sup>64</sup>.</p>')).toBe('# Post\n\nUp to 2⁶⁴.');
+    expect(
+      htmlToMarkdown('<h1>Post</h1><table><tr><th>Max</th></tr><tr><td>64<sup>12</sup></td></tr></table>'),
+    ).toContain('| 64¹² |');
+  });
+
   test('the H1 moves first, with one blank line between blocks', () => {
     expect(htmlToMarkdown('<p>Eyebrow</p><h1>Post</h1><p>One</p>')).toBe('# Post\n\nEyebrow\n\nOne');
   });

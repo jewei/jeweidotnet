@@ -4,8 +4,6 @@ description: "Is PHP dead? Why PHP earned its bad reputation, how PHP 7 and 8 ma
 pubDate: "2023-08-12T16:00:00.000Z"
 updatedDate: "2024-09-22T16:52:22.000Z"
 tags: ["php"]
-image: ../../assets/content/midwit-php.jpeg
-imageAlt: "Midwit meme comparing opinions about PHP and JavaScript across a bell curve."
 ---
 
 Developers have been declaring PHP dead for more than a decade. The reputation came from real problems in the PHP 5 era, not from what PHP looks like today. Modern PHP 7 and 8, PSR standards, static analysis, Composer, and Laravel turned it into a fast, practical language that still runs most of the web.

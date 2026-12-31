@@ -1,15 +1,11 @@
 ---
 title: "Meet Claude Meter: know your Claude usage at a glance"
 description: "I wanted to see my Claude Code usage before hitting the wall, so I built a macOS menu bar app. Picking the data source mattered more than the parser."
-image: ../../assets/content/claude-meter.jpg
-imageAlt: "Claude Meter social card with current-session and weekly Claude usage meters."
 pubDate: "2026-06-24T00:00:00.000Z"
 tags: ["ai", "macos", "swift"]
 ---
 
 > Update: [Version 2.0 is out](/claude-meter-v2/) with a redesigned popover and per-account cards. It's still free and open source for macOS. [Download Claude Meter 2.0](https://github.com/jewei/claude-meter/releases/download/v2.0/ClaudeMeter-2.0.dmg).
-
-![Developers in tokens quota anxiety](../../assets/content/developers-in-tokens-quota-anxiety.jpg)
 
 If you live in Claude Code, you know the feeling. You're deep in a task, shipping changes, and then you hit a rate limit. It's the five-hour window you forgot you were burning through, or the weekly cap you didn't see coming. You switch away to check your usage, lose your thread, and the momentum is gone.
 

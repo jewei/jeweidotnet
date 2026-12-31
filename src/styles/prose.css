@@ -1,78 +1,70 @@
 /*
  * Long-form reading styles for Markdown output (posts and prose pages).
- * Apply with class="prose". Headings are Geist (H2 at 800, H3 and H4 at 600);
- * body text is serif.
+ * Apply with class="prose". Headings are slab, text is sans.
  */
 
 .prose {
-  font-family: var(--serif);
   font-size: var(--step-prose);
   line-height: var(--leading-prose);
-  color: var(--fg);
-  font-optical-sizing: auto;
-  font-variant-ligatures: common-ligatures;
-  overflow-wrap: break-word;
 }
 
 .prose > * + * {
   margin-top: 1.25em;
 }
 
+/* A box that opens the text starts level with the rail beside it */
+.prose > :first-child {
+  margin-top: 0;
+}
+
 .prose :is(h2, h3, h4) {
-  position: relative;
-  font-family: var(--sans);
-  color: var(--fg);
   scroll-margin-top: var(--space-6);
 }
 
 .prose h2 {
-  font-family: var(--sans);
+  margin-top: 2.1em;
   font-size: var(--step-2);
-  font-weight: 800;
-  letter-spacing: var(--tracking-display);
-  line-height: 1.2;
-  margin-top: 2.4em;
 }
 
 .prose h3 {
+  margin-top: 1.9em;
   font-size: var(--step-1);
-  line-height: 1.35;
-  margin-top: 2em;
+  line-height: 1.3;
 }
 
 .prose h4 {
-  font-size: var(--step-0);
   margin-top: 1.75em;
+  font-size: var(--step-0);
+  line-height: 1.35;
 }
 
 .prose :is(h2, h3, h4) + * {
   margin-top: 0.75em;
 }
 
+/* heading + box: as close as text, plus the space that text has above its letters */
+.prose :is(h2, h3, h4) + :is(blockquote, figure, .table-scroll, .code, p:has(> img:only-child)) {
+  margin-top: 1.1em;
+}
+
 /*
- * Permalink "#" after headings. Its 36px hit area is an absolute ::after.
- * Keep the link unpadded and nowrap: with inline padding, Chromium breaks the
- * line inside the link and drops its end onto an empty line under the heading.
+ * Permalink "#" after headings. The "#" stays an inline glyph, so the heading
+ * wraps as before; its 36px target is a centred box around it. The absolute
+ * box gives Chromium a line break inside the link: with inline padding or
+ * wrapping, the end can drop alone onto a new line, which adds an empty line
+ * under the heading and moves this box off the "#". So no inline padding, and
+ * no wrapping inside the link.
  */
 .prose .anchor {
   position: relative;
   margin-left: 0.35em;
   color: var(--fg-3);
-  font-weight: 400;
   text-decoration: none;
   white-space: nowrap;
   opacity: 0;
   transition: opacity var(--dur-1) var(--ease);
 }
 
-/*
- * The "#" stays an inline glyph, so the heading wraps as before. Its 36px
- * target is a centred box around it (it only links to its own heading).
- * The absolute box gives Chromium a line break inside the link: with
- * inline padding or wrapping, the end can drop alone onto a new line, which
- * adds an empty line under the heading and moves this box off the "#". So
- * no inline padding, and no wrapping inside the link.
- */
 .prose .anchor::after {
   content: '';
   position: absolute;
@@ -95,23 +87,21 @@
 }
 
 .prose a:not(.anchor) {
-  color: var(--fg);
   text-decoration-line: underline;
   text-decoration-color: var(--accent-mark);
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
   transition: text-decoration-thickness var(--dur-1) var(--ease);
 }
 
 .prose a:not(.anchor):hover {
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 4px;
 }
 
 .prose a[data-external]::after {
   content: '↗';
   display: inline-block;
   margin-left: 0.1em;
-  font-family: var(--sans);
   font-size: 0.7em;
   color: var(--fg-3);
   vertical-align: 0.35em;
@@ -122,15 +112,11 @@
   content: none;
 }
 
-.prose strong {
-  font-weight: 650;
-}
-
 .prose :is(ul, ol) {
   padding-left: 1.4em;
 }
 
-/* Bullets are small signal squares */
+/* Bullets are small vermilion squares; numbers are slab, like the headings */
 .prose ul {
   list-style: square;
 }
@@ -139,24 +125,22 @@
   color: var(--accent-mark);
 }
 
-.prose li + li {
-  margin-top: 0.45em;
+.prose ol > li::marker {
+  font-family: var(--serif);
+  font-weight: 700;
 }
 
+.prose li + li,
 .prose li > :is(ul, ol) {
   margin-top: 0.45em;
 }
 
-.prose li::marker {
-  color: var(--fg-3);
-  font-family: var(--sans);
-  font-size: 0.9em;
-}
-
+/* A quote is a slip of paper */
 .prose blockquote {
-  padding-left: 1.25em;
-  border-left: 2px solid var(--accent-mark);
-  color: var(--fg-2);
+  margin-block: 1.75em;
+  padding: 1.1em 1.35em;
+  border-radius: var(--radius-2);
+  background: var(--bg-raised);
 }
 
 .prose blockquote > * + * {
@@ -164,33 +148,38 @@
 }
 
 .prose hr {
+  width: 4rem;
   margin-block: 3em;
-  border: 0;
-  height: 1em;
-  text-align: center;
-}
-
-.prose hr::before {
-  content: '· · ·';
-  color: var(--fg-3);
-  letter-spacing: 0.5em;
+  border-top: 3px solid var(--line-strong);
 }
 
 .prose :not(pre) > code {
-  padding: 0.12em 0.36em;
+  padding: 0.14em 0.36em;
   border-radius: var(--radius-1);
   background: var(--bg-sunken);
-  border: 1px solid var(--line);
-  font-size: 0.82em;
-  white-space: break-spaces;
+  font-size: 0.84em;
+  /* Code that wraps keeps its padding and corners on every line */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
+/* An exponent: bolder, to match the text once it is scaled down */
+.prose sup {
+  font-size: 0.7em;
+  font-weight: 600;
+  line-height: 0;
+  vertical-align: 0.45em;
+}
+
+/* A key, like the buttons (base.css) */
 .prose kbd {
-  padding: 0.1em 0.4em;
-  border: 1px solid var(--line-strong);
-  border-bottom-width: 2px;
+  padding: 0.1em 0.45em;
   border-radius: var(--radius-1);
-  font-size: 0.8em;
+  background: var(--bg-raised);
+  box-shadow: 0 2px 0 var(--key);
+  font-family: var(--sans);
+  font-size: 0.85em;
+  font-weight: 600;
 }
 
 /* Images and figures */
@@ -213,7 +202,6 @@
 
 .prose figcaption {
   margin-top: 0.75em;
-  font-family: var(--sans);
   font-size: var(--step--1);
   line-height: 1.5;
   color: var(--fg-3);
@@ -241,7 +229,6 @@
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--sans);
   font-size: var(--step--1);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -269,7 +256,7 @@
   margin-block: 1.75em;
   border: var(--hairline);
   border-radius: var(--radius-2);
-  background: var(--bg-sunken);
+  background: var(--code);
   overflow: hidden;
 }
 
@@ -281,16 +268,20 @@
   min-height: 2.5rem;
   padding-left: var(--space-4);
   border-bottom: var(--hairline);
-  background: var(--bg-raised);
+  font-size: var(--step--2);
+  line-height: 1.4;
+  color: var(--fg-2);
 }
 
 .code__label {
-  font-family: var(--mono);
-  font-size: var(--step--2);
-  color: var(--fg-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.code[data-filename] .code__label {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
 }
 
 .code__copy {
@@ -299,18 +290,13 @@
   min-height: 44px;
   margin-block: -2px;
   padding-inline: var(--space-4);
-  font-family: var(--mono);
-  font-size: var(--step--2);
-  color: var(--fg-2);
-  border-left: var(--hairline);
-  transition:
-    color var(--dur-1) var(--ease),
-    background-color var(--dur-1) var(--ease);
+  font-weight: 600;
+  transition: background-color var(--dur-1) var(--ease);
 }
 
 .code__copy:hover {
   color: var(--fg);
-  background: var(--bg);
+  background: var(--bg-sunken);
 }
 
 .code__copy[data-state='done'] {
@@ -321,7 +307,7 @@
   margin: 0;
   padding: var(--space-4) var(--space-5);
   overflow-x: auto;
-  font-size: 0.8125rem;
+  font-size: var(--step--2);
   line-height: 1.7;
   tab-size: 2;
   background: transparent !important;
@@ -337,23 +323,11 @@
  */
 .prose pre:focus-visible,
 .code__copy:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -6px;
 }
 
-/* Shiki dual themes (Astro adds class astro-code) (defaultColor: false) */
+/* Shiki writes both themes on every token (astro.config.mjs, defaultColor: false) */
 .astro-code,
 .astro-code span {
-  color: var(--shiki-light);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .astro-code,
-  :root:not([data-theme='light']) .astro-code span {
-    color: var(--shiki-dark);
-  }
-}
-
-:root[data-theme='dark'] .astro-code,
-:root[data-theme='dark'] .astro-code span {
-  color: var(--shiki-dark);
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
 }

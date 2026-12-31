@@ -1,18 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import PostList from '../../components/PostList.astro';
+import PostCards from '../../components/PostCards.astro';
 import TopicNav from '../../components/TopicNav.astro';
-import Icon from '../../components/Icon.astro';
 import { ogPath, pages } from '../../data/pages';
 import { personId, site } from '../../site.config';
-import { getPosts, groupByYear, postUrl, topicCounts } from '../../lib/posts';
+import { getPosts, postUrl, topicCounts } from '../../lib/posts';
 import { absolute, breadcrumbSchema } from '../../lib/seo';
 
 const page = pages.blog;
 const posts = await getPosts();
-const years = groupByYear(posts);
-const firstYear = years.at(-1)?.[0];
 
 const schema = [
   {
@@ -38,39 +35,23 @@ const schema = [
 
 <Base title={page.title} description={page.description} image={ogPath('blog')} schema={schema}>
   <div class="wrap">
-    <PageHeader label={`${posts.length} posts since ${firstYear}`} title={page.title} lede={page.card}>
-      <p class="feed">
-        <a class="arrow-link" href="/rss.xml"><span>Follow by RSS</span><Icon name="rss" /></a>
-      </p>
+    <PageHeader title={page.title} lede={page.card}>
+      <p class="feed"><a class="link" href="/rss.xml">Follow by RSS</a></p>
     </PageHeader>
-
     <TopicNav topics={topicCounts(posts)} total={posts.length} />
-
-    {
-      years.map(([year, yearPosts]) => (
-        <section class="part" aria-labelledby={`y${year}`}>
-          <header class="part__head">
-            <h2 id={`y${year}`}>{year}</h2>
-            <p class="bar__meta" data-md-skip>
-              {yearPosts.length} {yearPosts.length === 1 ? 'post' : 'posts'}
-            </p>
-          </header>
-          <div class="part__body">
-            <PostList posts={yearPosts} />
-          </div>
-        </section>
-      ))
-    }
+    <section class="posts" aria-labelledby="posts-title">
+      <h2 id="posts-title" class="sr-only">All posts</h2>
+      <PostCards posts={posts} />
+    </section>
   </div>
 </Base>
 
 <style>
   .feed {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
   }
 
-  .feed :global(svg) {
-    width: 16px;
-    height: 16px;
+  .posts {
+    margin-top: var(--space-6);
   }
 </style>

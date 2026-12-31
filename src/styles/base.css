@@ -1,5 +1,5 @@
 /*
- * Reset, base elements, and shared primitives (.wrap, .label, .link, .button).
+ * Reset, base elements, and shared primitives (.wrap, .link, .button, .card, .shelf, .split).
  * Component-specific styles live in the component's <style> block.
  */
 
@@ -79,8 +79,7 @@
 
 @layer base {
   html {
-    background-color: var(--bg);
-    background-image: var(--grain);
+    background: var(--bg);
     color: var(--fg);
     font-family: var(--sans);
     font-size: 100%;
@@ -96,6 +95,7 @@
     display: flex;
     flex-direction: column;
     overflow-x: clip;
+    font-size: var(--step-0);
     /* A word that cannot fit (a long ID or URL) breaks instead of running off the page */
     overflow-wrap: break-word;
   }
@@ -104,33 +104,37 @@
     flex: 1;
   }
 
+  /* Headings are slab. Rokkitt ships in one weight (astro.config.mjs). */
   h1,
   h2,
   h3,
   h4 {
-    font-weight: 600;
+    font-family: var(--serif);
+    font-weight: 700;
     letter-spacing: var(--tracking-heading);
     line-height: var(--leading-snug);
   }
 
-  /* Display headings: Geist ExtraBold, heavy and tight */
   h1 {
-    font-family: var(--sans);
-    font-weight: 800;
     letter-spacing: var(--tracking-display);
     line-height: var(--leading-tight);
+  }
+
+  b,
+  strong {
+    font-weight: 600;
   }
 
   a {
     color: inherit;
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
+    text-underline-offset: 0.2em;
   }
 
   :focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: var(--radius-1);
   }
 
   ::selection {
@@ -166,129 +170,185 @@
     padding-inline: var(--gutter);
   }
 
-  /* Small uppercase label in mono: section names, metadata keys */
-  .label {
-    font-family: var(--mono);
-    font-size: var(--step--3);
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--fg-3);
-    line-height: 1.4;
-  }
-
-  /* Text link: the underline turns signal orange on hover */
+  /* A link that stands alone: "All 19 posts". The underline is the vermilion part. */
   .link {
-    color: var(--fg);
-    text-decoration-line: underline;
-    text-decoration-color: var(--line-strong);
-    transition:
-      text-decoration-color var(--dur-1) var(--ease),
-      text-decoration-thickness var(--dur-1) var(--ease);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-mark);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-thickness var(--dur-1) var(--ease);
   }
 
   .link:hover {
-    text-decoration-color: var(--accent-mark);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 4px;
   }
 
-  /* Arrow link: "Read more →" */
-  .arrow-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    min-height: 44px;
-    font-weight: 500;
-    color: var(--fg);
-    text-decoration: none;
-  }
-
-  .arrow-link > span {
-    text-decoration-line: underline;
-    text-decoration-color: var(--line-strong);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-color var(--dur-1) var(--ease);
-  }
-
-  .arrow-link > svg {
-    width: 1em;
-    height: 1em;
-    transition: transform var(--dur-2) var(--ease);
-  }
-
-  .arrow-link:hover > span {
-    text-decoration-color: var(--accent-mark);
-  }
-
-  @media (hover: hover) {
-    .arrow-link:hover > svg {
-      transform: translateX(3px);
-    }
-
-    .arrow-link[data-external]:hover > svg {
-      transform: translate(2px, -2px);
-    }
+  /* A one-letter link ("X") is 24px wide to hit, but takes the room of its letter only */
+  .link::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: max(100%, 24px);
+    translate: -50%;
   }
 
   /*
-   * Buttons: a 1px edge (the text colour; ink on the primary) and a hard
-   * shadow, like a key on a panel. Pressing it pushes it into the plate.
-   * One primary (signal orange) per view.
+   * Buttons are keys: a cap on a 4px side. Pressing one sinks it.
+   * One primary (dark cap) per view.
    */
   .button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6em;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-1);
-    border: 1px solid var(--fg);
+    gap: 0.5em;
+    min-height: 48px;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-2);
     background: var(--bg-raised);
     color: var(--fg);
-    box-shadow: var(--shadow-hard);
-    font-family: var(--mono);
-    font-size: var(--step--3);
+    box-shadow: 0 4px 0 var(--key);
     font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
     transition:
-      transform var(--dur-1) var(--ease),
-      box-shadow var(--dur-1) var(--ease),
-      background-color var(--dur-1) var(--ease);
+      translate var(--dur-1) var(--ease),
+      box-shadow var(--dur-1) var(--ease);
+  }
+
+  .button--primary {
+    background: var(--fg);
+    color: var(--bg);
   }
 
   .button svg {
-    width: 1.3em;
-    height: 1.3em;
+    width: 1.2em;
+    height: 1.2em;
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .button:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: var(--shadow-hover);
+      translate: 0 2px;
+      box-shadow: 0 2px 0 var(--key);
     }
   }
 
   .button:active {
-    transform: translate(3px, 3px);
-    box-shadow: none;
+    translate: 0 4px;
+    box-shadow: 0 0 0 var(--key);
   }
 
-  .button--primary {
-    border-color: var(--edge);
-    background: var(--signal);
-    color: var(--on-signal);
+  /*
+   * A card: a machine, a heading that links, and a line or two of text. The
+   * link covers the whole card, and it is the card's only link.
+   */
+  .card {
+    position: relative;
   }
 
-  /* On a signal plate the primary button inverts: ink with orange text */
-  .plate--signal .button--primary {
-    background: var(--on-signal);
-    color: var(--signal);
+  .card :is(h2, h3) a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.14em;
+    transition: text-decoration-color var(--dur-1) var(--ease);
+  }
+
+  .card :is(h2, h3) a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-2);
+  }
+
+  .card:hover :is(h2, h3) a {
+    text-decoration-color: var(--accent-mark);
+  }
+
+  /* The focus ring goes around the card, not around the words */
+  .card :is(h2, h3) a:focus-visible {
+    outline: none;
+  }
+
+  .card :is(h2, h3) a:focus-visible::after {
+    outline: 3px solid var(--focus);
+    outline-offset: 6px;
+  }
+
+  /*
+   * A shelf of machines, each with its text. On a phone the text is beside the
+   * machine. From 42rem it is under it, and a cell takes two rows of the grid:
+   * the machines in a row stand on one line, and their titles start on one line.
+   */
+  .shelf {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .shelf > * {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-5);
+    align-items: center;
+  }
+
+  /* A machine is narrower than its frame, so on a phone the frame may use the space beside it */
+  .shelf .machine {
+    width: 132%;
+    max-width: none;
+    margin-inline: -16%;
+  }
+
+  @media (min-width: 42rem) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8) var(--space-6);
+    }
+
+    .shelf > * {
+      grid-row: span 2;
+      grid-template: subgrid / none;
+      row-gap: var(--space-4);
+      align-items: start;
+    }
+
+    .shelf .machine {
+      width: 100%;
+      max-width: 22rem;
+      margin-inline: auto;
+      align-self: end;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .shelf {
+      grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+      column-gap: var(--space-7);
+    }
+  }
+
+  /* A section of a page: its heading in the rail, its content beside it */
+  .split {
+    display: grid;
+    gap: var(--space-4);
+    padding-top: var(--section);
+  }
+
+  .split > h2 {
+    font-size: var(--step-2);
+  }
+
+  @media (min-width: 64rem) {
+    .split {
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      column-gap: calc(var(--space-8) + var(--space-4));
+    }
   }
 
   /* Visually hidden, still announced */
@@ -303,214 +363,6 @@
     white-space: nowrap;
     border: 0;
   }
-
-  /*
-   * Plate: an off-white panel screwed to the bench. Content sits on plates;
-   * the bench (the page background) stays empty. The ::after draws a screw
-   * head in each corner.
-   */
-  .plate,
-  .part {
-    position: relative;
-    background: var(--bg-raised);
-    border: var(--hairline);
-    border-radius: var(--radius-2);
-    box-shadow: var(--shadow);
-  }
-
-  /*
-   * Each screw is a 10px tile in its corner, not a gradient the size of the
-   * plate: software rasterisers (CI, low-end devices) paint a full-size
-   * gradient pixel by pixel, which cost a tall article ~0.5s of raster.
-   */
-  .plate::after,
-  .part::after {
-    --at: calc(var(--space-3) - 5px);
-    --ring: radial-gradient(circle, transparent 3px, var(--screw) 3.5px 4.5px, transparent 5px);
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background-image: var(--ring), var(--ring), var(--ring), var(--ring);
-    background-size: 10px 10px;
-    background-repeat: no-repeat;
-    background-position:
-      left var(--at) top var(--at),
-      right var(--at) top var(--at),
-      left var(--at) bottom var(--at),
-      right var(--at) bottom var(--at);
-  }
-
-  /* A plate with a bar on top keeps only its bottom screws: the bar holds the top */
-  .part::after,
-  .plate:has(> .bar)::after {
-    background-image: var(--ring), var(--ring);
-    background-position:
-      left var(--at) bottom var(--at),
-      right var(--at) bottom var(--at);
-  }
-
-  /*
-   * The signal plate: orange, with ink text. Index pages and articles open
-   * with one. Text, line, and surface tokens all turn to ink or orange here,
-   * so nothing inside keeps a theme colour (a dark surface or grey hairline).
-   */
-  .plate--signal {
-    --fg: var(--on-signal);
-    --fg-2: var(--on-signal);
-    --fg-3: var(--on-signal);
-    --focus: var(--on-signal);
-    --line: var(--on-signal);
-    --line-strong: var(--on-signal);
-    --accent: var(--on-signal);
-    --accent-mark: var(--on-signal);
-    --screw: var(--on-signal);
-    --bg-raised: var(--signal);
-    --bg-sunken: var(--signal);
-    --hairline: 1px solid var(--line);
-    border-color: var(--edge);
-    background: var(--signal);
-    color: var(--on-signal);
-  }
-
-  /*
-   * Selected text inverts: orange on ink (7:1), in both themes. WebKit paints
-   * an opaque selection colour translucent (ink becomes brown, 5.4:1); at
-   * 99.9% it keeps the colour as given.
-   */
-  .plate--signal ::selection {
-    background: color-mix(in oklch, var(--on-signal) 99.9%, transparent);
-    color: var(--signal);
-  }
-
-  /* The inverted primary button inverts back when selected */
-  .plate--signal .button--primary::selection {
-    background: color-mix(in oklch, var(--signal) 99.9%, transparent);
-    color: var(--on-signal);
-  }
-
-  .plate--signal::after {
-    opacity: 0.35;
-  }
-
-  /*
-   * Bar: the header strip of a plate. A signal chip with the plate's
-   * number, an uppercase title, a dotted leader, and an optional action.
-   * `.part` numbers itself with a counter; a `.bar` passes `data-no`.
-   */
-  .bar,
-  .part__head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: var(--bar);
-    padding-right: var(--space-3);
-    border-bottom: var(--hairline);
-  }
-
-  .bar::before,
-  .part__head::before {
-    align-self: stretch;
-    display: grid;
-    place-items: center;
-    min-width: var(--bar);
-    padding-inline: var(--space-2);
-    border-top-left-radius: calc(var(--radius-2) - 1px);
-    background: var(--signal);
-    color: var(--on-signal);
-    font-family: var(--mono);
-    font-size: var(--step--3);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .bar::before {
-    content: attr(data-no);
-    content: attr(data-no) / '';
-  }
-
-  .part__head::before {
-    content: counter(part, decimal-leading-zero);
-    content: counter(part, decimal-leading-zero) / '';
-  }
-
-  .bar__title,
-  .part__head h2 {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--space-3);
-    min-width: 0;
-    font-family: var(--mono);
-    font-size: var(--step--3);
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    line-height: 1.3;
-  }
-
-  /* The dotted leader; a scroll reveal draws it from the left */
-  .bar__title::after,
-  .part__head h2::after {
-    content: '';
-    flex: 1;
-    height: 3px;
-    background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.5px) 0 50% / 6px 3px repeat-x;
-    transform: scaleX(var(--drawn, 1));
-    transform-origin: left;
-    transition: transform var(--dur-4) var(--ease-out) var(--delay, 0ms);
-  }
-
-  /*
-   * A section title never shrinks below its words. When the row is full,
-   * the link beside it wraps instead (the title once ran under the link).
-   */
-  .part__head h2 {
-    flex: 1 1 auto;
-    min-width: auto;
-  }
-
-  .bar .arrow-link,
-  .part__head .arrow-link {
-    min-height: var(--bar);
-    font-family: var(--mono);
-    font-size: var(--step--3);
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-  }
-
-  /* A wrapped label keeps to the arrow */
-  .bar .arrow-link > span,
-  .part__head .arrow-link > span {
-    text-align: end;
-  }
-
-  .bar__meta {
-    font-family: var(--mono);
-    font-size: var(--step--3);
-    color: var(--fg-3);
-    white-space: nowrap;
-  }
-
-  /*
-   * Part: a numbered plate. Its head is a bar; the body sits below it with
-   * the plate's padding. Plates on one page count up: 01, 02, 03.
-   */
-  main {
-    counter-reset: part;
-  }
-
-  .part {
-    counter-increment: part;
-    margin-top: var(--section);
-  }
-
-  .part__body {
-    min-width: 0;
-    padding: var(--plate-pad);
-  }
 }
 
 /* Cross-document view transitions: a quiet cross-fade between pages */
@@ -524,34 +376,21 @@
     animation-duration: 180ms;
   }
 
+  /* A card's machine travels to the head of its article (Machine.astro) */
+  .card:has(a:focus) .machine {
+    view-transition-name: machine;
+  }
+
+  ::view-transition-group(machine) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease);
+  }
+
   /* The theme toggle reveals the new theme in a circle (public/site.js) */
   :root.theme-change::view-transition-old(root),
   :root.theme-change::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
-  }
-
-  /*
-   * Scroll reveal, opt-in with data-reveal (home page). public/theme.js adds
-   * .js before first paint; public/site.js sets data-shown when the element
-   * scrolls into view and staggers --delay. "rule" keeps the element and
-   * only draws its rule (a pseudo-element scaled by --drawn).
-   */
-  .js [data-reveal] {
-    transition:
-      opacity var(--dur-3) var(--ease) var(--delay, 0ms),
-      transform var(--dur-3) var(--ease) var(--delay, 0ms);
-  }
-
-  .js [data-reveal]:not([data-shown]) {
-    --drawn: 0;
-    opacity: 0;
-    transform: translateY(var(--space-4));
-  }
-
-  .js [data-reveal='rule']:not([data-shown]) {
-    opacity: 1;
-    transform: none;
   }
 }
 

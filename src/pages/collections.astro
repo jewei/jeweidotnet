@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { ogPath, pages } from '../data/pages';
+import { pageMachines } from '../machines';
 import { personId } from '../site.config';
 import { absolute, breadcrumbSchema } from '../lib/seo';
 
@@ -44,36 +45,25 @@ const schema = [
 ];
 ---
 
-<Base title={page.title} description={page.description} image={ogPath('collections')} schema={schema} serif>
+<Base title={page.title} description={page.description} image={ogPath('collections')} schema={schema}>
   <div class="wrap">
-    <PageHeader title={page.title} lede={page.card} />
+    <PageHeader title={page.title} lede={page.card} machine={pageMachines.collections} />
 
-    <section class="part" aria-labelledby="principles-title">
-      <header class="part__head"><h2 id="principles-title">Principles</h2></header>
-      <div class="part__body">
-        <ol class="principles" role="list">
-          {
-            principles.map((text, index) => (
-              <li>
-                <span class="principles__no" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <p>{text}</p>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+    <section class="split" aria-labelledby="principles-title">
+      <h2 id="principles-title">Principles</h2>
+      <ul class="principles" role="list">
+        {principles.map((text) => <li>{text}</li>)}
+      </ul>
     </section>
 
-    <section class="part" aria-labelledby="subjects-title">
-      <header class="part__head"><h2 id="subjects-title">Subjects</h2></header>
-      <div class="part__body groups">
+    <section class="split" aria-labelledby="subjects-title">
+      <h2 id="subjects-title">Subjects</h2>
+      <div class="groups">
         {
           groups.map((group) => (
             <section>
               <h3>{group.title}</h3>
-              <ul>
+              <ul role="list">
                 {group.items.map((item) => (
                   <li>{item}</li>
                 ))}
@@ -89,30 +79,8 @@ const schema = [
 <style>
   .principles {
     display: grid;
-    max-width: var(--measure);
-  }
-
-  .principles li {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: var(--space-3);
-    padding-block: var(--space-4);
-    border-bottom: var(--hairline);
-  }
-
-  .principles li:first-child {
-    padding-top: 0;
-  }
-
-  .principles__no {
-    padding-top: 0.35em;
-    font-family: var(--mono);
-    font-size: var(--step--2);
-    color: var(--accent);
-  }
-
-  .principles p {
-    font-family: var(--serif);
+    gap: var(--space-5);
+    max-width: 42rem;
     font-size: var(--step-1);
     line-height: 1.5;
   }
@@ -123,23 +91,17 @@ const schema = [
   }
 
   .groups h3 {
-    font-size: var(--step-0);
+    font-size: 1.25rem;
   }
 
   .groups ul {
     display: grid;
     gap: var(--space-1);
-    margin-top: var(--space-3);
-    padding-left: 1.1em;
-    font-family: var(--serif);
+    margin-top: var(--space-2);
     color: var(--fg-2);
   }
 
-  .groups li::marker {
-    color: var(--fg-3);
-  }
-
-  @media (min-width: 48rem) {
+  @media (min-width: 40rem) {
     .groups {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }

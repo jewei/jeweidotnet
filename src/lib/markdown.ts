@@ -127,13 +127,11 @@ export function rehypeTables() {
 }
 
 /**
- * Light-theme token colours that fall below 7:1 on --bg-sunken, mapped to
- * darker values of the same hue. Applied to Shiki's inline style variables.
+ * Light-theme token colours that fall below 7:1 on the code block (--code),
+ * mapped to darker values of the same hue. Applied to Shiki's inline style variables.
  */
 const contrastFixes: Record<string, string> = {
   '--shiki-light:#66707B': '--shiki-light:#464E58', // comments
-  '--shiki-light:#A0111F': '--shiki-light:#9B101E', // keywords
-  '--shiki-light:#622CBC': '--shiki-light:#5E2AB5', // functions
 };
 
 function fixTokenContrast(node: Element): void {

@@ -4,8 +4,6 @@ description: "Where you sit between no-code tools and low-level languages decide
 pubDate: "2023-10-27T16:00:00.000Z"
 updatedDate: "2024-09-22T16:41:48.000Z"
 tags: ["entrepreneurship"]
-image: ../../assets/content/spectrum-of-software-makers-2x.png
-imageAlt: "Diagram mapping software-making tools and roles across a spectrum of technical control."
 ---
 
 Software makers sit on a spectrum that runs from drag-and-drop no-code builders all the way to low-level languages and abstract syntax trees. Moving right gives you more technical control. Moving left gets a product into users' hands faster.

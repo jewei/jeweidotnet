@@ -3,7 +3,7 @@
  *
  * Rules are attribute-based, not class-based:
  *   [data-md-skip]   drop the element (permalinks, copy buttons, TOC)
- *   [data-md-post]   one ledger row → "- [Title](url) — date. Summary"
+ *   [data-md-post]   one post card → "- [Title](url) — date. Summary"
  *   [data-code]      code frame → fenced block with language and title
  *   aria-hidden, .sr-only, svg, button, script, style → dropped
  */
@@ -51,6 +51,12 @@ td.addRule('skip', {
       node.getAttribute('aria-hidden') === 'true' ||
       node.classList.contains('sr-only')),
   replacement: () => '',
+});
+
+// 2<sup>63</sup> → 2⁶³. Without this it would read 263.
+td.addRule('exponent', {
+  filter: (node) => node.nodeName === 'SUP',
+  replacement: (content) => content.replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)]),
 });
 
 td.addRule('post-row', {

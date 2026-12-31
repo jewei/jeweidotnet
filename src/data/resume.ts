@@ -133,7 +133,7 @@ export const experience: ResumeRole[] = [
       'Established coding standards, design patterns, and backend guidelines across the team',
     ],
     stack: 'Ubuntu, Nginx, PHP 7, AWS EC2, S3, RDS, Cloudflare, Laravel, Redis',
-    tools: "Deployer, Composer, Git, SSH, Slack, Let's Encrypt",
+    tools: 'Deployer, Composer, Git, SSH, Slack, Let’s Encrypt',
   },
   {
     title: 'Application Developer',
