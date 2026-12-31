@@ -14,9 +14,19 @@ const page = pages.about;
 
 // The about portrait smiles and winks in a loop.
 // With reduced motion, the browser picks a still of its last frame.
+// The files are square; crop them here, so no reader downloads the sides.
+const portraitCrop = { width: 330, height: 412 };
 const [portraitMotion, portraitStill] = await Promise.all(
   [aboutPortrait, aboutPortraitStill].map((src) =>
-    getImage({ src, widths: [144, 288, 412], format: 'webp', quality: 70, layout: 'none' }),
+    getImage({
+      src,
+      ...portraitCrop,
+      fit: 'cover',
+      widths: [144, 288, portraitCrop.width],
+      format: 'webp',
+      quality: 70,
+      layout: 'none',
+    }),
   ),
 );
 const portraitSizes = '(min-width: 48rem) 17rem, 9rem';
@@ -82,8 +92,7 @@ const schema = [
           src={portraitMotion.src}
           srcset={portraitMotion.srcSet.attribute}
           sizes={portraitSizes}
-          width={aboutPortrait.width}
-          height={aboutPortrait.height}
+          {...portraitCrop}
           alt="Portrait of Jewei Mak."
           loading="eager"
           fetchpriority="high"
@@ -223,8 +232,6 @@ const schema = [
 
   .intro__portrait {
     width: 9rem;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
     border-radius: var(--radius-3);
   }
 
