@@ -67,7 +67,18 @@ You set the goal, standards, constraints, and approval points. The orchestrator 
 
 This sounds futuristic, but it comes down to good delegation.
 
-![The Eight Levels of AI Adoption infographic](../../assets/content/eight-levels-of-ai-adoption-infographic.jpg)
+## The eight levels at a glance
+
+| Level           | What it does                                            |
+| --------------- | ------------------------------------------------------- |
+| 1. Chatbot      | You ask questions. AI gives answers.                    |
+| 2. Copilot      | AI helps inside the tools you already use.              |
+| 3. Agent        | AI can handle a goal with several steps.                |
+| 4. Autopilot    | AI completes clear, low-risk tasks on its own.          |
+| 5. Workflows    | AI follows a repeatable process for consistent results. |
+| 6. Assistant    | AI becomes proactive and helps before you ask.          |
+| 7. Multi-agent  | Several AI agents work together, each with a role.      |
+| 8. Orchestrator | One AI system manages other AI systems.                 |
 
 ## The real point
 
