@@ -1,0 +1,159 @@
+---
+/**
+ * The painted portrait with eyes that follow the pointer. The caller sizes
+ * the frame; public/site.js paints the irises and moves them.
+ */
+import { Image } from 'astro:assets';
+import portrait from '../assets/jewei.jpg';
+
+interface Props {
+  sizes: string;
+}
+
+const { sizes } = Astro.props;
+
+/*
+ * The painted eyes, in the portrait's own pixels (1254 × 1254). Each eye is
+ * the opening of the lids and the iris circle inside it. public/site.js
+ * paints the portrait into each iris and moves it toward the pointer.
+ */
+const eyes = [
+  {
+    id: 'l',
+    opening:
+      'M490 553 L502 544.5 L515 537.5 L530 533.5 L545 534.5 L557.5 539.5 L565 546 L571 555 L568 557.5 L557.5 562 L545 565.5 L532.5 567 L520 565.5 L507.5 562 L497.5 557.5 Z',
+    box: { x: 488, y: 530, width: 86, height: 40 },
+    iris: { cx: 535.2, cy: 547, r: 20.6 },
+  },
+  {
+    id: 'r',
+    opening:
+      'M703.5 549 L706 541 L715 528 L726 519.5 L740 514.5 L752.5 514 L767.5 517.5 L780 521 L790 524.5 L794 526.5 L787.5 532 L777.5 538 L765 544.5 L750 549.5 L737.5 549.5 L721 547 L709 549 Z',
+    box: { x: 701, y: 511, width: 96, height: 41 },
+    iris: { cx: 746.4, cy: 529, r: 20.6 },
+  },
+];
+---
+
+<div class="portrait__frame">
+  <Image
+    src={portrait}
+    alt="Portrait of Jewei Mak."
+    widths={[256, 352, 512]}
+    sizes={sizes}
+    layout="none"
+    format="webp"
+    quality={80}
+    loading="eager"
+    fetchpriority="high"
+  />
+  <svg class="eyes" data-eyes viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="eye-white" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="eyes__shade"></stop>
+        <stop offset="0.45" class="eyes__mid"></stop>
+        <stop offset="1" class="eyes__lit"></stop>
+      </linearGradient>
+      <radialGradient id="eye-corners" cx="0.5" cy="0.6" r="0.6">
+        <stop offset="0.45" class="eyes__clear"></stop>
+        <stop offset="1" class="eyes__shade"></stop>
+      </radialGradient>
+      <linearGradient id="eye-lid" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="eyes__shade eyes__lid"></stop>
+        <stop offset="0.6" class="eyes__clear"></stop>
+      </linearGradient>
+      {
+        eyes.map((eye) => (
+          <>
+            <clipPath id={`eye-${eye.id}`}>
+              <path d={eye.opening} />
+            </clipPath>
+            <clipPath id={`iris-${eye.id}`}>
+              <circle cx={eye.iris.cx} cy={eye.iris.cy} r={eye.iris.r} />
+            </clipPath>
+          </>
+        ))
+      }
+    </defs>
+    {
+      eyes.map((eye) => (
+        <g clip-path={`url(#eye-${eye.id})`}>
+          <rect {...eye.box} fill="url(#eye-white)" />
+          <rect {...eye.box} fill="url(#eye-corners)" />
+          <g class="eyes__iris">
+            <image width="1254" height="1254" clip-path={`url(#iris-${eye.id})`} />
+          </g>
+          <rect {...eye.box} fill="url(#eye-lid)" />
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .portrait__frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+  }
+
+  .portrait__frame img,
+  .eyes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .portrait__frame img {
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  /*
+   * The eyes: hidden until public/site.js has painted the portrait into
+   * each iris. --x and --y run from -1 to 1 toward the pointer; the iris
+   * moves up to 9 portrait pixels sideways and 3.5 up or down.
+   */
+  .eyes {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .eyes[data-on] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eyes[data-on] {
+      opacity: 0;
+    }
+  }
+
+  .eyes__iris {
+    transform: translate(calc(var(--x, 0) * 9px), calc(var(--y, 0) * 3.5px));
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .eyes__lit {
+    stop-color: var(--eye-lit);
+  }
+
+  .eyes__mid {
+    stop-color: var(--eye-mid);
+  }
+
+  .eyes__shade {
+    stop-color: var(--eye-shade);
+    stop-opacity: 0.55;
+  }
+
+  .eyes__lid {
+    stop-opacity: 0.95;
+  }
+
+  .eyes__clear {
+    stop-color: var(--eye-shade);
+    stop-opacity: 0;
+  }
+</style>

@@ -2,7 +2,7 @@
 
 The personal site of Jewei Mak at [jewei.net](https://jewei.net): technical writing, projects, and a résumé.
 
-Astro 7 static output on Cloudflare Pages. Bun for packages and scripts. Vite+ for formatting, linting, type checks, tests, tasks, and Git hooks. No client framework; about 3 KB of JavaScript.
+Astro 7 static output on Cloudflare Pages. Bun for packages and scripts. Vite+ for formatting, linting, type checks, tests, tasks, and Git hooks. No client framework; about 3 KB of compressed JavaScript.
 
 ## Quick start
 
@@ -23,6 +23,8 @@ $EDITOR src/content/blog/my-post.md   # copy a recent post's frontmatter
 vp run dev                            # drafts show in dev only
 vp run verify
 ```
+
+A new post's picture is its first topic's machine, with the post's number on a sign. To give it a machine of its own, draw one in `src/machines/posts.ts` under the post's slug. The social card uses the same drawing.
 
 ## Deploy
 

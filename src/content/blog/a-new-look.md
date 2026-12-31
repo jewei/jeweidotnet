@@ -1,9 +1,12 @@
 ---
 title: "A new look"
-description: "Serif text, fewer boxes, and more space for the work and writing."
+description: "The September 2026 redesign: serif text, fewer boxes, and more space for the work and writing."
 pubDate: "2026-09-06T00:00:00.000+08:00"
+updatedDate: "2026-12-31T00:00:00.000+08:00"
 tags: ["design"]
 ---
+
+> Update, December 2026: this design has been replaced. Every post, topic, and page now has a machine of its own, and in each machine the vermilion part does the work. This post stays as a record of the September version.
 
 I changed the theme of this blog. The old design had thick borders, bright green buttons, and boxes around most posts. I wanted a simpler page, with more attention on the text.
 

@@ -3,8 +3,6 @@ title: "Uppa: a small uptime monitor at the edge"
 description: "A self-hosted uptime monitor and public status page built for Cloudflare Workers."
 pubDate: "2026-08-20T00:00:00.000+08:00"
 tags: ["open-source", "cloudflare"]
-image: ../../assets/content/uppa-og-image.jpg
-imageAlt: "Uppa social card with an uptime chart, monitors, and recent incidents."
 ---
 
 I built Uppa as a self-hosted uptime monitor and public status page for Cloudflare Workers. It checks up to 40 HTTP and HTTPS endpoints once a minute and stores rolling history and incidents in D1.

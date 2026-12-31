@@ -1,0 +1,22 @@
+---
+/** A machine from src/machines, as inline SVG. It is decoration: the text beside it carries the meaning. */
+import '../styles/machines.css';
+import { type Drawing, viewBox } from '../machines';
+
+interface Props {
+  drawing: Drawing;
+  /** Crop to the drawing instead of the shared frame. For a machine that stands alone. */
+  tight?: boolean;
+  class?: string;
+}
+
+const { drawing, tight = false, class: className } = Astro.props;
+---
+
+<svg
+  class:list={['machine', className]}
+  viewBox={viewBox(drawing, tight)}
+  aria-hidden="true"
+  focusable="false"
+  set:html={drawing.art}
+/>

@@ -14,6 +14,7 @@ import {
   pursuitMachines,
   topicMachines,
   tray,
+  typingTypewriter,
   viewBox,
 } from '../../src/machines';
 import {
@@ -47,6 +48,7 @@ const shelf: [string, Drawing][] = [
 const all: [string, Drawing][] = [
   ...shelf,
   ...Object.entries(pageMachines).map(([key, drawing]): [string, Drawing] => [`page ${key}`, drawing]),
+  ['typing typewriter', typingTypewriter],
 ];
 
 test('every key in src/machines/posts.ts is the slug of a post (rename or delete the key)', () => {
@@ -72,11 +74,12 @@ describe('drawings', () => {
   );
 
   // The class is all the colour there is: machines.css and src/lib/og.ts turn it into a token.
-  test.each(all)('%s: every class has a colour or a motion in the stylesheet', (_name, { art }) => {
+  test.each(all)('%s: every class has a colour or a motion in the stylesheets', (_name, { art }) => {
+    const styled = `${css}\n${fs.readFileSync(path.join(root, 'src/pages/index.astro'), 'utf8')}`;
     const classes = new Set(
       Array.from(art.matchAll(/class="([^"]+)"/g), ([, names]) => names.split(' ')).flat(),
     );
-    expect([...classes].filter((name) => !new RegExp(`\\.${name}\\b`).test(css))).toEqual([]);
+    expect([...classes].filter((name) => !new RegExp(`\\.${name}\\b`).test(styled))).toEqual([]);
     expect(art).not.toMatch(/\b(fill|stroke)="/);
   });
 

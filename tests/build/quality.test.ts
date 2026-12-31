@@ -259,7 +259,7 @@ test('the only scripts are theme.js, site.js, and analytics (no bundled <script>
   expect(bundled, 'Astro bundled client JavaScript; put behaviour in public/site.js').toEqual([]);
 });
 
-test('each page has at most one primary (signal) button', () => {
+test('each page has at most one primary button (the dark key)', () => {
   for (const [route, doc] of htmlPages) {
     expect(doc.querySelectorAll('.button--primary').length, route).toBeLessThanOrEqual(1);
   }

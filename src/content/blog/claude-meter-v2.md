@@ -1,8 +1,6 @@
 ---
 title: "Claude Meter 2.0: your Claude usage as energy"
 description: "Claude Meter 2.0 shows your Claude usage as the energy you have left, with a card per account and settings to make it yours. Free and open source for macOS."
-image: ../../assets/content/claude-meter-v2.jpg
-imageAlt: "Claude Meter 2.0 social card with energy levels for personal, team, and family Claude accounts."
 pubDate: "2026-06-26T00:00:00.000Z"
 tags: ["ai", "macos", "swift"]
 ---

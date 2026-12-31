@@ -24,7 +24,7 @@ describe('images', () => {
     'public/content/images/2026/09/theme-home-before.webp',
   ]);
 
-  test('raster images are optimized: 400 KB or less (compress with Squoosh, or `vp run og:optimize` for cards)', () => {
+  test('raster images are optimized: 400 KB or less (compress with Squoosh)', () => {
     const tooBig = assets
       .filter((file) => /\.(png|jpe?g|webp|avif)$/i.test(file) && !fullSizeOriginals.has(file))
       .map((file) => [file, fs.statSync(path.join(root, file)).size] as const)
@@ -38,16 +38,24 @@ describe('images', () => {
   });
 
   test('the home portrait is the one the eye overlay was measured on', () => {
-    // src/pages/index.astro draws the eye openings and irises in this file's
-    // pixel coordinates. A new portrait needs new measurements: re-measure the
-    // paths and circles in index.astro, then update the hash here.
+    // src/components/Portrait.astro draws the eye openings and irises in this
+    // file's pixel coordinates. A new portrait needs new measurements: re-measure
+    // the paths and circles in Portrait.astro, then update the hash here.
     const portrait = fs.readFileSync(path.join(root, 'src/assets/jewei.jpg'));
     expect(createHash('sha256').update(portrait).digest('hex')).toBe(
       '2ed1c97239ba5dbe7620cb7753c57530e0cb1c3399039243fddc0e47e119839c',
     );
-    expect(fs.readFileSync(path.join(root, 'src/pages/index.astro'), 'utf8')).toContain(
+    expect(fs.readFileSync(path.join(root, 'src/components/Portrait.astro'), 'utf8')).toContain(
       'viewBox="0 0 1254 1254"',
     );
+  });
+
+  test('every file in src/assets is used (delete one that nothing imports; git keeps it)', () => {
+    const source = filesUnder('src')
+      .filter((file) => /\.(astro|css|md|ts|yaml)$/.test(file))
+      .map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
+      .join('\n');
+    expect(filesUnder('src/assets').filter((file) => !source.includes(path.basename(file)))).toEqual([]);
   });
 });
 

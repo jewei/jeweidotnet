@@ -4,8 +4,9 @@
  * see the @media print rules at the end of this file.
  */
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
+import Machine from '../components/Machine.astro';
 import { ogPath, pages } from '../data/pages';
+import { pageMachines } from '../machines';
 import { displayUrl, site } from '../site.config';
 import {
   certifications,
@@ -42,34 +43,30 @@ const schema = [
   imageAlt="Résumé of Jewei Mak, senior software engineer."
   type="profile"
   schema={schema}
-  serif
 >
   <div class="wrap">
-    <article class="resume plate">
+    <article class="resume">
       <header class="resume__head">
         <div>
-          <p class="label">{site.jobTitle}</p>
           <h1>{site.author}</h1>
+          <p class="resume__job">{site.jobTitle}</p>
           <p class="resume__headline">{resumeMeta.headline}</p>
+          <ul class="resume__actions" role="list" data-print-hide>
+            <li><a class="button button--primary" href={resumePdfUrl} download>Download PDF</a></li>
+            <li><a class="button" href={`mailto:${site.email}`}>Email</a></li>
+          </ul>
+          <p class="resume__print-contact">
+            <span>{site.email}</span>
+            <span>{displayUrl(site.profiles.github)}</span>
+            <span>{displayUrl(site.url)}</span>
+          </p>
         </div>
-        <ul class="resume__actions" role="list" data-print-hide>
-          <li>
-            <a class="button button--primary" href={resumePdfUrl} download>
-              <Icon name="download" /> Download PDF
-            </a>
-          </li>
-          <li>
-            <a class="button" href={`mailto:${site.email}`}><Icon name="mail" /> Email</a>
-          </li>
-        </ul>
-        <p class="resume__print-contact">
-          {site.email} · {displayUrl(site.profiles.github)} · {displayUrl(site.url)}
-        </p>
+        <div class="resume__machine" data-print-hide><Machine drawing={pageMachines.resume} /></div>
       </header>
 
       <div class="resume__grid">
         <section class="resume__main" aria-labelledby="experience">
-          <h2 id="experience" class="resume__h2">Experience</h2>
+          <h2 id="experience">Experience</h2>
           <ol class="roles" role="list">
             {
               experience.map((role) => (
@@ -110,43 +107,41 @@ const schema = [
 
         <aside class="resume__aside" aria-label="Profile and skills">
           <section>
-            <h2 class="resume__h2">Profile</h2>
+            <h2>Profile</h2>
             {resumeMeta.summary.map((paragraph) => <p>{paragraph}</p>)}
           </section>
           <section>
-            <h2 class="resume__h2">Core strengths</h2>
+            <h2>Core strengths</h2>
             <ul class="strengths">
               {coreStrengths.map((strength) => <li>{strength}</li>)}
             </ul>
           </section>
           <section>
-            <h2 class="resume__h2">Technology</h2>
-            <ul class="tech" role="list">
-              {techStack.map((tech) => <li>{tech}</li>)}
-            </ul>
+            <h2>Technology</h2>
+            <p>{techStack.join(', ')}</p>
           </section>
           <section>
-            <h2 class="resume__h2">Certifications</h2>
+            <h2>Certifications</h2>
             {
               certifications.map((entry) => (
                 <div class="entry">
                   <h3>{entry.name}</h3>
                   <p>
-                    {entry.issuer} · {entry.year}
+                    {entry.issuer}, {entry.year}
                   </p>
                 </div>
               ))
             }
-            <p class="entry__more"><a class="link" href={site.profiles.credly}>Verify on Credly</a></p>
+            <p class="entry__more"><a href={site.profiles.credly}>Verify on Credly</a></p>
           </section>
           <section>
-            <h2 class="resume__h2">Education</h2>
+            <h2>Education</h2>
             {
               education.map((entry) => (
                 <div class="entry">
                   <h3>{entry.degree}</h3>
                   <p>
-                    {entry.institution} · {entry.period}
+                    {entry.institution}, {entry.period}
                   </p>
                 </div>
               ))
@@ -158,43 +153,42 @@ const schema = [
       <footer class="resume__contact" data-print-hide>
         <h2>Contact</h2>
         <p>Open to senior backend roles, consulting, and product engineering work.</p>
-        <p>
-          <a class="link" href={`mailto:${site.email}`}>{site.email}</a> ·
-          <a class="link" href={site.profiles.github}>{displayUrl(site.profiles.github)}</a> ·
-          <a class="link" href="/">{displayUrl(site.url)}</a>
-        </p>
+        <ul role="list">
+          <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a class="link" href={site.profiles.github}>{displayUrl(site.profiles.github)}</a></li>
+          <li><a class="link" href="/">{displayUrl(site.url)}</a></li>
+        </ul>
       </footer>
     </article>
   </div>
 </Base>
 
 <style>
-  /* The résumé is a sheet on a plate; print drops the plate (below) */
-  .resume {
-    margin-top: var(--section);
-    padding: var(--space-7) var(--plate-pad) var(--plate-pad);
-  }
-
   .resume__head {
     display: grid;
     gap: var(--space-5);
-    align-items: end;
-    padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--fg);
+    padding-top: var(--space-6);
   }
 
   h1 {
+    font-size: var(--step-5);
+  }
+
+  h2 {
+    margin-bottom: var(--space-4);
+    font-size: var(--step-2);
+  }
+
+  .resume__job {
     margin-top: var(--space-3);
-    font-size: var(--step-4);
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-display);
+    font-weight: 600;
   }
 
   .resume__headline {
-    margin-top: var(--space-3);
-    font-family: var(--serif);
-    font-size: var(--step-2);
-    line-height: 1.3;
+    max-width: 32rem;
+    margin-top: var(--space-1);
+    font-size: var(--step-1);
+    line-height: 1.45;
     color: var(--fg-2);
   }
 
@@ -202,41 +196,45 @@ const schema = [
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
+    margin-top: var(--space-5);
   }
 
   .resume__print-contact {
     display: none;
   }
 
-  @media (min-width: 64rem) {
+  .resume__machine {
+    width: 100%;
+    max-width: 17rem;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 48rem) {
     .resume__head {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: center;
+      padding-top: var(--space-7);
+    }
+
+    .resume__machine {
+      max-width: 24rem;
+      margin-inline: auto 0;
     }
   }
 
   .resume__grid {
     display: grid;
     gap: var(--space-8);
-    padding-top: var(--space-7);
+    padding-top: var(--section);
   }
 
   @media (min-width: 64rem) {
     .resume__grid {
       grid-template-columns: minmax(0, 1fr) 20rem;
       gap: var(--space-9);
+      /* The two first headings, one larger than the other, share a line */
+      align-items: baseline;
     }
-  }
-
-  .resume__h2 {
-    font-family: var(--mono);
-    font-size: var(--step--3);
-    font-weight: 600;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-    color: var(--fg-3);
-    padding-bottom: var(--space-3);
-    border-bottom: var(--hairline);
-    margin-bottom: var(--space-4);
   }
 
   .roles {
@@ -248,10 +246,11 @@ const schema = [
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0 var(--space-4);
+    align-items: baseline;
   }
 
   .role__head h3 {
-    font-size: var(--step-1);
+    font-size: 1.375rem;
   }
 
   .role__company {
@@ -259,9 +258,11 @@ const schema = [
     color: var(--fg-2);
   }
 
-  .role__company a {
-    color: inherit;
-    text-decoration-color: var(--line-strong);
+  .role__company a,
+  .entry__more a {
+    color: var(--fg);
+    text-decoration-color: var(--accent-mark);
+    text-decoration-thickness: 2px;
   }
 
   /*
@@ -292,26 +293,22 @@ const schema = [
   .role__period {
     grid-row: 1;
     grid-column: 2;
-    font-family: var(--mono);
-    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
     color: var(--fg-3);
     white-space: nowrap;
-    padding-top: 0.2em;
   }
 
   .role__highlights {
-    list-style: disc;
     display: grid;
     gap: var(--space-2);
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
     padding-left: 1.1em;
-    font-family: var(--serif);
-    font-size: var(--step-0);
-    line-height: 1.6;
+    list-style: square;
   }
 
-  .role__highlights li::marker {
-    color: var(--fg-3);
+  .role__highlights li::marker,
+  .strengths li::marker {
+    color: var(--accent-mark);
   }
 
   .role__meta {
@@ -323,17 +320,12 @@ const schema = [
 
   .role__meta div {
     display: grid;
-    grid-template-columns: 4rem 1fr;
+    grid-template-columns: 3.5rem 1fr;
     gap: var(--space-3);
   }
 
   .role__meta dt {
-    font-family: var(--mono);
-    font-size: var(--step--2);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
     color: var(--fg-3);
-    padding-top: 0.2em;
   }
 
   .role__meta dd {
@@ -348,6 +340,11 @@ const schema = [
     line-height: 1.6;
   }
 
+  .resume__aside h2 {
+    margin-bottom: var(--space-2);
+    font-size: 1.375rem;
+  }
+
   .resume__aside p {
     color: var(--fg-2);
   }
@@ -357,45 +354,35 @@ const schema = [
     gap: var(--space-2);
     padding-left: 1.1em;
     color: var(--fg-2);
-  }
-
-  .tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .tech li {
-    padding: calc(var(--space-1) / 2) var(--space-2);
-    border: var(--hairline);
-    border-radius: var(--radius-1);
-    font-family: var(--mono);
-    font-size: var(--step--2);
-    color: var(--fg-2);
+    list-style: square;
   }
 
   .entry h3 {
-    font-size: var(--step-0);
+    font-family: var(--sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: inherit;
   }
 
   .entry + .entry,
   .entry__more {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
   }
 
   .resume__contact {
-    margin-top: var(--section);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--fg);
+    padding-top: var(--section);
   }
 
   .resume__contact h2 {
-    font-size: var(--step-2);
+    margin-bottom: var(--space-2);
   }
 
-  .resume__contact p {
+  .resume__contact ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
     margin-top: var(--space-2);
-    color: var(--fg-2);
   }
 
   /* Print: one linear A4 document, black on white */
@@ -413,14 +400,15 @@ const schema = [
     }
 
     /*
-     * Paper is black on white in every theme. The colour tokens take their
-     * print values, so a dark theme never prints its light greys. The dark
-     * theme's token rules are more specific than :root, hence !important.
+     * Paper is black on white in every theme: the colour tokens take their
+     * print values, so a dark theme never prints its light greys. tokens.css
+     * sets the same tokens and may load later, hence !important.
      */
     :global(:root) {
       --fg: var(--print-fg) !important;
       --fg-2: var(--print-fg-2) !important;
       --fg-3: var(--print-fg-2) !important;
+      --accent-mark: var(--print-fg-2) !important;
       --line: var(--print-line) !important;
       --line-strong: var(--print-line) !important;
       --bg-raised: var(--print-bg) !important;
@@ -433,41 +421,42 @@ const schema = [
       font-size: 8.5pt;
     }
 
-    .resume {
-      margin: 0;
-      padding: 0;
-      max-width: none;
-      border: 0;
-      background: none;
-      box-shadow: none;
-    }
-
-    .resume::after {
-      display: none;
-    }
-
     :global(.wrap) {
+      max-width: none;
       padding: 0;
     }
 
     h1 {
-      font-size: 24pt;
+      font-size: 26pt;
     }
 
-    .resume__headline {
-      font-size: 12pt;
-      color: var(--print-fg-2);
-    }
-
-    .resume__print-contact {
-      display: block;
-      font-size: 9pt;
+    h2 {
+      margin-bottom: 1.5mm;
+      font-size: 13pt;
     }
 
     .resume__head {
-      grid-template-columns: 1fr;
-      padding-bottom: 4mm;
-      border-color: var(--print-fg);
+      display: block;
+      padding: 0 0 4mm;
+      border-bottom: 1px solid var(--print-fg);
+    }
+
+    .resume__job {
+      margin-top: 1.5mm;
+      font-size: 10pt;
+    }
+
+    .resume__headline {
+      max-width: none;
+      margin-top: 0.5mm;
+      font-size: 10pt;
+    }
+
+    .resume__print-contact {
+      display: flex;
+      gap: 6mm;
+      margin-top: 1.5mm;
+      font-size: 9pt;
     }
 
     .resume__grid {
@@ -485,7 +474,7 @@ const schema = [
     }
 
     .role__head h3 {
-      font-size: 10.5pt;
+      font-size: 11pt;
     }
 
     .role__highlights {
@@ -499,15 +488,8 @@ const schema = [
       gap: 0.5mm;
     }
 
-    .tech {
-      gap: 1mm;
-    }
-
-    .tech li {
-      padding: 0 1.5mm;
-    }
-
     .role__meta {
+      gap: 0;
       margin-top: 1.5mm;
       font-size: 8pt;
     }
@@ -515,13 +497,16 @@ const schema = [
     .resume__aside {
       gap: 5mm;
       font-size: 8.5pt;
+      line-height: 1.4;
     }
 
-    .resume__h2 {
-      color: var(--print-fg);
-      border-color: var(--print-line);
-      margin-bottom: 2mm;
-      padding-bottom: 1mm;
+    .resume__aside h2 {
+      margin-bottom: 1mm;
+      font-size: 11.5pt;
+    }
+
+    .entry h3 {
+      font-size: 8.5pt;
     }
 
     a {

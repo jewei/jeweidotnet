@@ -4,8 +4,6 @@ description: "Ten Claude Code tips I use every day: auto mode setup, a global CL
 pubDate: "2026-06-26T00:00:00.000Z"
 updatedDate: "2026-10-14T00:00:00.000+08:00"
 tags: ["ai"]
-image: ../../assets/content/claude-code-tips.jpg
-imageAlt: "Claude Code Tips social card with a code editor and actions for explaining, refactoring, and testing code."
 ---
 
 Claude Code is an agentic coding tool that runs in your terminal. Out of the box it works well, but a few settings and habits make it much better.

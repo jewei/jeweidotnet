@@ -2,11 +2,12 @@
 /** Topic archives at /blog/<topic>/. Topics come from src/data/topics.ts. */
 import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
-import PostList from '../../components/PostList.astro';
+import PostCards from '../../components/PostCards.astro';
 import TopicNav from '../../components/TopicNav.astro';
 import { ogPath } from '../../data/pages';
 import type { InferGetStaticPropsType } from 'astro';
 import { topics, topicName, topicUrl } from '../../data/topics';
+import { topicMachines } from '../../machines';
 import { getPosts, postUrl, topicCounts } from '../../lib/posts';
 import { absolute, breadcrumbSchema } from '../../lib/seo';
 import { personId, site } from '../../site.config';
@@ -24,7 +25,6 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { topic, posts, tagged } = Astro.props;
 const name = topicName(topic);
 const description = topics[topic].description;
-const count = `${tagged.length} ${tagged.length === 1 ? 'post' : 'posts'}`;
 
 const schema = [
   {
@@ -61,17 +61,17 @@ const schema = [
   schema={schema}
 >
   <div class="wrap">
-    <PageHeader label={`Topic · ${count}`} title={name} lede={description} />
+    <PageHeader title={name} lede={description} machine={topicMachines[topic]} />
     <TopicNav topics={topicCounts(posts)} current={topic} total={posts.length} />
-    <section class="plate topic-posts" aria-labelledby="posts-title">
+    <section class="posts" aria-labelledby="posts-title">
       <h2 id="posts-title" class="sr-only">Posts about {name}</h2>
-      <PostList posts={tagged} currentTopic={topic} />
+      <PostCards posts={tagged} currentTopic={topic} />
     </section>
   </div>
 </Base>
 
 <style>
-  .topic-posts {
-    padding: var(--plate-pad);
+  .posts {
+    margin-top: var(--space-6);
   }
 </style>

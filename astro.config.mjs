@@ -43,6 +43,19 @@ function postLastModified() {
 
 const lastModified = postLastModified();
 
+/**
+ * One Latin font file of an @fontsource package.
+ * @param {string} family
+ * @param {number} weight
+ * @param {'normal' | 'italic'} style
+ * @returns {{ src: [string], weight: number, style: 'normal' | 'italic' }}
+ */
+const fontFile = (family, weight, style = 'normal') => ({
+  src: [`@fontsource/${family}/files/${family}-latin-${weight}-${style}.woff2`],
+  weight,
+  style,
+});
+
 dropStaleMarkdownCache({ sources: ['src/lib/markdown.ts', 'astro.config.mjs'] });
 
 export default defineConfig({
@@ -83,33 +96,39 @@ export default defineConfig({
       },
     }),
   ],
+  // One static file per weight, straight from the @fontsource packages. The
+  // three that every page preloads are 41 KB together, 7 KB less than Google's
+  // variable file for the same weights, and the build needs no network.
+  // src/lib/og.ts draws the social cards from the same files. The stand-ins
+  // for text and headings are in src/styles/tokens.css.
   fonts: [
     {
-      provider: fontProviders.google(),
-      name: 'Geist',
-      cssVariable: '--font-geist',
-      weights: ['400 800'],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+      provider: fontProviders.local(),
+      name: 'Rokkitt',
+      cssVariable: '--font-rokkitt',
+      options: { variants: [fontFile('rokkitt', 700)] },
+      fallbacks: [],
     },
     {
-      provider: fontProviders.google(),
+      provider: fontProviders.local(),
+      name: 'Hanken Grotesk',
+      cssVariable: '--font-hanken',
+      options: {
+        variants: [
+          fontFile('hanken-grotesk', 400),
+          fontFile('hanken-grotesk', 600),
+          fontFile('hanken-grotesk', 400, 'italic'),
+          fontFile('hanken-grotesk', 600, 'italic'),
+        ],
+      },
+      fallbacks: [],
+    },
+    {
+      provider: fontProviders.local(),
       name: 'Geist Mono',
       cssVariable: '--font-geist-mono',
-      weights: ['400 600'],
-      styles: ['normal'],
-      subsets: ['latin'],
+      options: { variants: [fontFile('geist-mono', 400)] },
       fallbacks: ['ui-monospace', 'monospace'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Source Serif 4',
-      cssVariable: '--font-serif',
-      weights: ['400 700'],
-      styles: ['normal', 'italic'],
-      subsets: ['latin'],
-      fallbacks: ['ui-serif', 'Georgia', 'serif'],
     },
   ],
 });

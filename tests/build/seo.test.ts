@@ -96,7 +96,7 @@ test('social cards and the manifest take their colours from the tokens', async (
     .raw()
     .toBuffer({ resolveWithObject: true });
   const corner = `#${Array.from(data, (v) => v.toString(16).padStart(2, '0')).join('')}`;
-  expect(corner).toBe(tokenHex(tokens, 'signal'));
+  expect(corner).toBe(tokenHex(tokens, 'bg'));
   const manifest = z
     .object({ theme_color: z.string(), background_color: z.string() })
     .parse(JSON.parse(read('site.webmanifest')));
@@ -104,8 +104,8 @@ test('social cards and the manifest take their colours from the tokens', async (
   expect(manifest.background_color).toBe(tokenHex(tokens, 'bg'));
 });
 
-// Satori sizes `width: 100%` without the padding unless the root has
-// `boxSizing: 'border-box'`; then the right column and footer run off the card.
+// src/lib/og.ts fits the title, the subtitle, and the machine to the card. A
+// title or a drawing that does not fit would run over the margins.
 test('social card content stays inside the card padding (72px sides, 64px top and bottom)', async () => {
   const outside: string[] = [];
   for (const file of fs.readdirSync(path.join(dist, 'og')).filter((name) => name.endsWith('.png'))) {
@@ -150,7 +150,8 @@ test('generated social cards load at a content-versioned URL', () => {
   const article = jsonLd(page('/database-primary-key/'))[0]['@graph'].find(
     (node) => node['@type'] === 'BlogPosting',
   );
-  const image = new URL(String(article?.image));
+  const { url } = z.looseObject({ url: z.string() }).parse(article?.image);
+  const image = new URL(url);
   expect(image.search).toBe(`?v=${version(image.pathname)}`);
 });
 

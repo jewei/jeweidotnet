@@ -2,72 +2,72 @@
 import Wordmark from './Wordmark.astro';
 import { footerNav, site } from '../site.config';
 
-interface Props {
-  /** Scroll reveals: the leader draws in and the columns rise (home page). */
-  reveal?: boolean;
-}
-
-const { reveal = false } = Astro.props;
 const year = new Date().getFullYear();
 const isExternal = (href: string) => /^https?:/.test(href);
-const rise = reveal ? '' : undefined;
 ---
 
 <footer class="footer wrap">
-  <div class="footer__plate plate" data-reveal={reveal ? 'rule' : undefined}>
-    <div class="footer__bar bar" data-no="§">
-      <p class="bar__title">Index</p>
-      <p class="bar__meta">© {site.firstYear}–{year} {site.author}</p>
-    </div>
-    <div class="footer__grid">
-      <div class="footer__brand" data-reveal={rise}>
-        <Wordmark />
-      </div>
-
-      {
-        footerNav.map((group) => (
-          <nav class="footer__group" aria-label={group.title} data-reveal={rise}>
-            <h2 class="label">{group.title}</h2>
-            <ul role="list">
-              {group.links.map((link) => (
-                <li>
-                  <a href={link.href} rel={isExternal(link.href) ? 'me noopener' : undefined}>
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))
-      }
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <Wordmark />
+      <p>
+        © {site.firstYear}–{year} {site.author}. Built with Astro on Cloudflare Pages, set in Rokkitt and Hanken
+        Grotesk. Every page is also <a href="/llms.txt">Markdown for agents</a>.
+      </p>
     </div>
 
-    <p class="footer__colophon" data-reveal={rise}>
-      Built with Astro on Cloudflare Pages. Set in Geist, Geist Mono, and Source Serif. Every page is also
-      <a href="/llms.txt">Markdown for agents</a>.
-    </p>
+    {
+      footerNav.map((group) => (
+        <nav class="footer__group" aria-label={group.title}>
+          <h2>{group.title}</h2>
+          <ul role="list">
+            {group.links.map((link) => (
+              <li>
+                <a href={link.href} rel={isExternal(link.href) ? 'me noopener' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
   </div>
 </footer>
 
 <style>
   .footer {
-    margin-block: var(--section) var(--space-3);
+    margin-top: var(--section);
   }
 
-  .footer__grid {
+  .footer__inner {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-6) var(--space-5);
-    padding: var(--plate-pad);
+    padding-block: var(--space-6) var(--space-7);
+    border-top: var(--hairline);
   }
 
   .footer__brand {
     grid-column: 1 / -1;
   }
 
-  .footer__group ul {
-    display: grid;
-    margin-top: var(--space-2);
+  /* Two columns of about one height: the long group beside the two short ones */
+  .footer__brand + .footer__group {
+    grid-row: span 2;
+  }
+
+  .footer__brand p {
+    max-width: 24rem;
+    margin-top: var(--space-1);
+    font-size: var(--step--1);
+    color: var(--fg-3);
+  }
+
+  .footer__group h2 {
+    font-size: 1.125rem;
+    /* On the wordmark's line */
+    line-height: 44px;
   }
 
   .footer__group a {
@@ -77,8 +77,6 @@ const rise = reveal ? '' : undefined;
     min-width: 36px;
     color: var(--fg-2);
     text-decoration: none;
-    font-size: var(--step--1);
-    transition: color var(--dur-1) var(--ease);
   }
 
   .footer__group a:hover {
@@ -88,22 +86,22 @@ const rise = reveal ? '' : undefined;
     text-decoration-thickness: 2px;
   }
 
-  .footer__colophon {
-    padding: var(--space-4) var(--plate-pad) var(--space-5);
-    border-top: var(--hairline);
-    font-size: var(--step--2);
-    color: var(--fg-3);
-  }
+  @media (min-width: 36rem) {
+    .footer__inner {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
-  .footer__colophon a {
-    color: var(--fg-2);
+    .footer__brand + .footer__group {
+      grid-row: auto;
+    }
   }
 
   /* Wide screens: each group fills columns of four links, so no group runs long */
-  @media (min-width: 48rem) {
-    .footer__grid {
+  @media (min-width: 56rem) {
+    .footer__inner {
       grid-template-columns: minmax(0, 1fr) repeat(3, auto);
       column-gap: var(--space-8);
+      padding-top: var(--space-7);
     }
 
     .footer__brand {
@@ -111,6 +109,7 @@ const rise = reveal ? '' : undefined;
     }
 
     .footer__group ul {
+      display: grid;
       grid-template-rows: repeat(4, auto);
       grid-auto-flow: column;
       column-gap: var(--space-6);

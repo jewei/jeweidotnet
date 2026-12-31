@@ -1,11 +1,12 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
+import Machine from '../components/Machine.astro';
 import portrait from '../assets/jewei.jpg';
 import aboutPortrait from '../assets/jewei-about.webp';
 import aboutPortraitStill from '../assets/jewei-about-still.webp';
 import { ogPath, pages } from '../data/pages';
+import { pursuitMachines } from '../machines';
 import { site } from '../site.config';
 import { absolute, breadcrumbSchema, personSchema } from '../lib/seo';
 
@@ -15,26 +16,30 @@ const page = pages.about;
 // With reduced motion, the browser picks a still of its last frame.
 const [portraitMotion, portraitStill] = await Promise.all(
   [aboutPortrait, aboutPortraitStill].map((src) =>
-    getImage({ src, widths: [176, 240, 360, 412], format: 'webp', layout: 'none' }),
+    getImage({ src, widths: [144, 288, 412], format: 'webp', quality: 70, layout: 'none' }),
   ),
 );
-const portraitSizes = '(min-width: 64rem) 12rem, 5.5rem';
+const portraitSizes = '(min-width: 48rem) 17rem, 9rem';
 
 const pursuits = [
   {
     title: 'Photography',
+    machine: pursuitMachines.camera,
     text: 'The right light, expression, or quiet detail at the right moment. Portraits, landscapes, and everyday scenes.',
   },
   {
     title: 'Books',
+    machine: pursuitMachines.books,
     text: 'Psychology, systems thinking, philosophy, and science fiction: anything that makes the world clearer, or stranger.',
   },
   {
     title: 'Cooking',
+    machine: pursuitMachines.pot,
     text: 'Close to programming. Precision matters, but so do instinct, timing, and knowing when to stop.',
   },
   {
     title: 'Music',
+    machine: pursuitMachines.turntable,
     text: 'The right song can reset a mood or sharpen a thought.',
   },
 ];
@@ -61,17 +66,10 @@ const schema = [
 ];
 ---
 
-<Base
-  title={page.title}
-  description={page.description}
-  image={ogPath('about')}
-  type="profile"
-  schema={schema}
-  serif
->
+<Base title={page.title} description={page.description} image={ogPath('about')} type="profile" schema={schema}>
   <div class="wrap">
-    <header class="intro plate plate--signal">
-      <div class="intro__copy">
+    <header class="intro">
+      <div>
         <h1>About</h1>
         <p class="intro__lede">
           I build backend systems and small tools, and I write notes for people who care how systems work.
@@ -94,9 +92,9 @@ const schema = [
       </picture>
     </header>
 
-    <section class="part" aria-labelledby="work">
-      <header class="part__head"><h2 id="work">Work</h2></header>
-      <div class="part__body prose">
+    <section class="split" aria-labelledby="work">
+      <h2 id="work">Work</h2>
+      <div class="prose">
         <p>
           I have worked on backend systems for more than fifteen years: product architecture, APIs, payments, and
           infrastructure. The systems have ranged from early product experiments to platforms used by more than a
@@ -120,9 +118,9 @@ const schema = [
       </div>
     </section>
 
-    <section class="part" aria-labelledby="tools">
-      <header class="part__head"><h2 id="tools">Tools</h2></header>
-      <div class="part__body prose">
+    <section class="split" aria-labelledby="tools">
+      <h2 id="tools">Tools</h2>
+      <div class="prose">
         <p>
           I like small tools with one clear job. <a href="/projects/#claude-meter">Claude Meter</a>,
           <a href="/projects/#bopop">Bopop</a>, <a href="/projects/#uppa">Uppa</a>, and
@@ -136,9 +134,9 @@ const schema = [
       </div>
     </section>
 
-    <section class="part" aria-labelledby="writing">
-      <header class="part__head"><h2 id="writing">Writing</h2></header>
-      <div class="part__body prose">
+    <section class="split" aria-labelledby="writing">
+      <h2 id="writing">Writing</h2>
+      <div class="prose">
         <p>
           Writing is how I slow the work down enough to understand it. I write about architecture, scale, PHP, tools,
           and building software with AI.
@@ -150,26 +148,29 @@ const schema = [
       </div>
     </section>
 
-    <section class="part" aria-labelledby="away">
-      <header class="part__head"><h2 id="away">Outside work</h2></header>
-      <div class="part__body">
-        <dl class="pursuits">
-          {
-            pursuits.map((item) => (
+    <section class="away" aria-labelledby="away">
+      <h2 id="away">Outside work</h2>
+      <ul class="shelf pursuits" role="list">
+        {
+          pursuits.map((item) => (
+            <li>
+              <Machine drawing={item.machine} />
               <div>
-                <dt>{item.title}</dt>
-                <dd>{item.text}</dd>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
               </div>
-            ))
-          }
-        </dl>
-        <p class="more">More notes and recurring subjects are in <a class="link" href="/collections/">Collections</a>.</p>
-      </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="more">
+        More notes and recurring subjects are in <a href="/collections/">Collections</a>.
+      </p>
     </section>
 
-    <section class="part" aria-labelledby="contact">
-      <header class="part__head"><h2 id="contact">Contact</h2></header>
-      <div class="part__body">
+    <section class="split" aria-labelledby="contact">
+      <h2 id="contact">Contact</h2>
+      <div>
         <div class="prose">
           <p>
             Email is best: <a href={`mailto:${site.email}`}>{site.email}</a>. Write about a hard software problem, a
@@ -180,9 +181,8 @@ const schema = [
           {
             elsewhere.map((link) => (
               <li>
-                <a class="arrow-link" href={link.href} data-external>
-                  <span>{link.label}</span>
-                  <Icon name="arrow-up-right" />
+                <a class="link" href={link.href} data-external>
+                  {link.label}
                 </a>
               </li>
             ))
@@ -194,12 +194,10 @@ const schema = [
 </Base>
 
 <style>
-  /* The intro is a signal plate: portrait print and the lede */
   .intro {
     display: grid;
     gap: var(--space-5);
-    margin-top: var(--section);
-    padding: var(--space-7) var(--plate-pad) var(--plate-pad);
+    padding-top: var(--space-6);
   }
 
   /* The portrait image, not its <picture>, is the grid item */
@@ -207,82 +205,54 @@ const schema = [
     display: contents;
   }
 
+  .intro source {
+    display: none;
+  }
+
   h1 {
-    font-size: var(--step-4);
+    font-size: var(--step-5);
   }
 
   .intro__lede {
-    margin-top: var(--space-4);
     max-width: 36rem;
+    margin-top: var(--space-4);
     font-size: var(--step-1);
     line-height: 1.5;
-  }
-
-  .intro__portrait {
-    order: -1;
-    width: 5.5rem;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    border: 1px solid var(--edge);
-    border-radius: var(--radius-2);
-    box-shadow: var(--shadow-hard);
-    rotate: -3deg;
-  }
-
-  /* Portrait on the left, text beside it */
-  @media (min-width: 64rem) {
-    .intro {
-      grid-template-columns: var(--rail) minmax(0, 1fr);
-      gap: var(--space-8);
-      padding-block: var(--space-8);
-    }
-
-    .intro__copy {
-      grid-column: 2;
-      align-self: end;
-    }
-
-    .intro__portrait {
-      grid-column: 1;
-      grid-row: 1;
-      width: 100%;
-    }
-  }
-
-  .part__body > * {
-    max-width: var(--measure);
-  }
-
-  .pursuits {
-    display: grid;
-  }
-
-  .pursuits div {
-    display: grid;
-    gap: var(--space-1);
-    padding-block: var(--space-4);
-    border-bottom: var(--hairline);
-  }
-
-  .pursuits div:first-child {
-    padding-top: 0;
-  }
-
-  .pursuits dt {
-    font-weight: 600;
-  }
-
-  .pursuits dd {
-    font-family: var(--serif);
-    line-height: 1.6;
     color: var(--fg-2);
   }
 
-  @media (min-width: 40rem) {
-    .pursuits div {
-      grid-template-columns: 8rem minmax(0, 1fr);
-      gap: var(--space-5);
-    }
+  .intro__portrait {
+    width: 9rem;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-3);
+  }
+
+  .prose {
+    max-width: var(--measure);
+  }
+
+  .away {
+    padding-top: var(--section);
+  }
+
+  .away h2 {
+    font-size: var(--step-2);
+  }
+
+  .pursuits {
+    --columns: 4;
+    margin-top: var(--space-5);
+  }
+
+  .pursuits h3 {
+    font-size: 1.25rem;
+  }
+
+  .pursuits p {
+    margin-top: var(--space-1);
+    font-size: var(--step--1);
+    color: var(--fg-2);
   }
 
   .more {
@@ -290,10 +260,29 @@ const schema = [
     color: var(--fg-2);
   }
 
+  .more a {
+    color: var(--fg);
+    text-decoration-color: var(--accent-mark);
+    text-decoration-thickness: 2px;
+  }
+
   .elsewhere {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-5);
     margin-top: var(--space-3);
+  }
+
+  @media (min-width: 48rem) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-7);
+      align-items: end;
+      padding-top: var(--space-7);
+    }
+
+    .intro__portrait {
+      width: 17rem;
+    }
   }
 </style>

@@ -3,8 +3,6 @@ title: "The eight levels of AI adoption"
 description: "Most people who say they use AI mean they ask ChatGPT questions. A practical guide to the eight levels, from answering questions to running systems."
 pubDate: "2026-06-16T00:00:00.000Z"
 tags: ["ai"]
-image: ../../assets/content/eight-levels-of-ai-og-image.jpg
-imageAlt: "The Eight Levels of AI Adoption social card with a staircase from questions to autonomous systems."
 ---
 
 Most people say they "use AI" when they mean they ask ChatGPT questions.

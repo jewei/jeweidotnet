@@ -1,4 +1,4 @@
-// Site behaviour: theme toggle, code copy, home page motion. No dependencies.
+// Site behaviour: theme toggle, code copy, the home page's clock and eyes. No dependencies.
 // Loaded with `defer` on every page. With theme.js it must stay under 8 KB.
 (function () {
   var root = document.documentElement;
@@ -17,7 +17,8 @@
       button.setAttribute('aria-pressed', String(dark));
       button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
-    var color = getComputedStyle(root).getPropertyValue('--bg').trim();
+    // --bg itself holds both themes: read the colour it paints.
+    var color = getComputedStyle(root).backgroundColor;
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
       meta.setAttribute('content', color);
     });
@@ -103,23 +104,6 @@
 
   media.addEventListener('change', syncThemeUi);
   syncThemeUi();
-
-  // Scroll reveals (base.css). Elements that enter together stagger by 70ms.
-  var observer = new IntersectionObserver(
-    function (entries) {
-      var index = 0;
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        entry.target.style.setProperty('--delay', index++ * 70 + 'ms');
-        entry.target.dataset.shown = '';
-      });
-    },
-    { threshold: 0.06 },
-  );
-  document.querySelectorAll('[data-reveal]').forEach(function (element) {
-    observer.observe(element);
-  });
 
   // Home intro: the local time, HH:MM.
   var clock = document.querySelector('[data-clock]');

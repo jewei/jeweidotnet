@@ -3,7 +3,7 @@
  *
  * Rules are attribute-based, not class-based:
  *   [data-md-skip]   drop the element (permalinks, copy buttons, TOC)
- *   [data-md-post]   one ledger row → "- [Title](url) — date. Summary"
+ *   [data-md-post]   one post card → "- [Title](url) — date. Summary"
  *   [data-code]      code frame → fenced block with language and title
  *   aria-hidden, .sr-only, svg, button, script, style → dropped
  */

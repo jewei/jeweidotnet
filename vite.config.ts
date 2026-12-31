@@ -50,7 +50,6 @@ export default defineConfig({
       },
       // Screenshots of key pages at key widths into .shots/ (needs a build).
       shots: { command: 'bun scripts/screenshots.ts', cache: false },
-      'og:optimize': { command: 'bun scripts/optimize-og-image.ts', cache: false },
     },
   },
   fmt: {

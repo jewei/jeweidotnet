@@ -1,5 +1,5 @@
 /**
- * Content rules. Runs without a build: `vp test tests/content`.
+ * Content rules. Runs without a build: `vp test tests/unit`.
  * The Astro schema (src/content.config.ts) already rejects bad types and
  * unknown topics; these tests cover rules the schema cannot express.
  */
@@ -41,11 +41,9 @@ describe('blog posts', () => {
   );
 
   test.each(posts.map((post) => [post.file, post]))('%s: local images exist', (_file, post) => {
-    const refs = [
-      ...Array.from(post.body.matchAll(/!\[[^\]]*\]\((\.{1,2}\/[^)\s]+)/g), (m) => m[1]),
-      ...(post.data.image ? [post.data.image] : []),
-    ];
-    for (const ref of refs) expect(fs.existsSync(path.resolve(blogDir, ref)), ref).toBe(true);
+    for (const [, ref] of post.body.matchAll(/!\[[^\]]*\]\((\.{1,2}\/[^)\s]+)/g)) {
+      expect(fs.existsSync(path.resolve(blogDir, ref)), ref).toBe(true);
+    }
     for (const [, src] of post.body.matchAll(/src="(\/content\/[^"]+)"/g)) {
       expect(fs.existsSync(path.join(root, 'public', src)), src).toBe(true);
     }

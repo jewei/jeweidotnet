@@ -2,82 +2,86 @@
  * Design tokens. The single source for colour, type, space, and motion.
  * Components use tokens only (tests/unit/styles.test.ts checks).
  *
- * Contrast (checked against --bg and --bg-raised in both themes):
- *   --fg ≥ 14:1, --fg-2 ≥ 9:1, --fg-3 ≥ 7:1 (AAA body text), --accent ≥ 7:1,
- *   --on-signal on --signal ≥ 7:1.
- *   --accent-mark is decorative only (bars, dots, underlines). Never text.
+ * light-dark(a, b) holds both themes: a is light, b is dark. The visitor's
+ * system decides, unless they used the switch (data-theme, below).
+ *
+ * Contrast on every surface (--bg, --bg-raised, --bg-sunken, --code), in both
+ * themes: --fg 11:1 or more, --fg-2 8:1, --fg-3 and --accent 7:1 (WCAG AAA).
+ * tests/unit/color.test.ts checks. --accent-mark is decorative only (bars,
+ * dots, underlines). Never text.
  */
 
 :root {
   color-scheme: light dark;
 
-  /* Light theme: a concrete workbench with off-white plates on it */
-  --bg: oklch(90.6% 0.005 85);
-  --bg-raised: oklch(96.4% 0.004 85);
-  --bg-sunken: oklch(95% 0.005 85);
-  --fg: oklch(17% 0.005 60);
-  --fg-2: oklch(31% 0.006 60);
-  --fg-3: oklch(39% 0.006 60);
-  --line: oklch(86% 0.005 85);
-  --line-strong: oklch(72% 0.006 85);
-  --accent: oklch(40.5% 0.12 42);
-  --accent-mark: oklch(65.5% 0.2 40);
-  --accent-wash: oklch(87% 0.08 58);
-  --focus: oklch(17% 0.005 60);
-  --shadow:
-    0 1px 0 oklch(100% 0 0 / 0.7) inset, 0 1px 2px oklch(17% 0.005 60 / 0.08),
-    0 12px 32px -18px oklch(17% 0.005 60 / 0.3);
+  /* Celadon enamel by day, the same workshop with the lights off by night */
+  --bg: light-dark(oklch(94.5% 0.027 168), oklch(24.5% 0.038 172));
+  --bg-raised: light-dark(oklch(97.5% 0.014 168), oklch(28.5% 0.042 172));
+  --bg-sunken: light-dark(oklch(91% 0.036 168), oklch(30% 0.043 172));
+  --fg: light-dark(oklch(25% 0.045 172), oklch(95.5% 0.02 165));
+  --fg-2: light-dark(oklch(34% 0.045 172), oklch(89% 0.026 165));
+  --fg-3: light-dark(oklch(39.5% 0.045 172), oklch(83% 0.032 165));
+  --line: light-dark(oklch(85% 0.04 168), oklch(37% 0.045 172));
+  --line-strong: light-dark(oklch(68% 0.05 168), oklch(54% 0.05 172));
+  --accent: light-dark(oklch(42% 0.15 34), oklch(82% 0.11 45));
+  --accent-mark: light-dark(oklch(63% 0.21 35), oklch(70% 0.19 38));
+  --accent-wash: light-dark(oklch(87% 0.08 50), oklch(42% 0.1 40));
+  --focus: var(--fg);
+  /* Code blocks: lighter than the page by day, darker by night */
+  --code: light-dark(oklch(97.5% 0.014 168), oklch(20% 0.034 172));
+
   /*
-   * Hard edges: primary buttons, stickers, and the current topic chip have a
-   * 1px ink border (--edge); plain buttons and the author card use --fg, so
-   * they show in dark theme. All have a hard shadow: a pressed key sits
-   * lower, a hovered one higher.
+   * The machines (src/machines). Four materials: enamel (m), dark parts (k),
+   * paper and keys (w), and vermilion (a) for the part that does the work.
+   * Each has its faces: 1 top, 2 left, 3 right, 4 a slope between 1 and 2.
    */
-  --edge: oklch(17% 0.005 60);
-  --shadow-hard: 3px 3px 0 var(--edge);
-  --shadow-press: 2px 2px 0 var(--edge);
-  --shadow-hover: 4px 4px 0 var(--edge);
-
-  /* The signal: one orange. Fills carry --on-signal text (7:1). */
-  --signal: oklch(71% 0.185 48);
-  --on-signal: oklch(15% 0.01 50);
-
-  /* Plate hardware: the screw heads in each corner */
-  --screw: oklch(78% 0.006 85);
-
-  /* Fine grain on the workbench (an SVG noise tile) */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0 0 0 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --m1: oklch(88% 0.055 166);
+  --m2: oklch(75% 0.068 168);
+  --m3: oklch(63% 0.07 170);
+  --m4: oklch(82% 0.062 167);
+  --k1: light-dark(oklch(37% 0.045 174), oklch(50% 0.045 174));
+  --k2: light-dark(oklch(30% 0.042 174), oklch(41% 0.045 174));
+  --k3: light-dark(oklch(24% 0.038 174), oklch(33% 0.042 174));
+  --k4: light-dark(oklch(33.5% 0.043 174), oklch(45.5% 0.045 174));
+  --w1: oklch(98.5% 0.008 120);
+  --w2: oklch(92% 0.014 140);
+  --w3: oklch(84% 0.022 150);
+  --w4: oklch(95.5% 0.011 130);
+  --a1: oklch(70% 0.2 38);
+  --a2: oklch(62% 0.205 35);
+  --a3: oklch(53% 0.18 33);
+  --a4: oklch(66% 0.203 36.5);
+  /* Their shadows: on the ground, and on each other */
+  --sh: light-dark(oklch(60% 0.05 170 / 0.22), oklch(12% 0.03 172 / 0.5));
+  --st: oklch(20% 0.04 172 / 0.2);
 
   /* The painted portrait's eyes (public/site.js moves the irises). Same in both themes. */
   --eye-lit: oklch(86% 0.032 50);
   --eye-mid: oklch(77% 0.042 50);
   --eye-shade: oklch(55% 0.04 40);
 
-  /* Type families (variables come from Astro's font API) */
-  --sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  /* Type families (variables come from Astro's font API). Rokkitt is a slab, like typewriter type. */
+  --sans: var(--font-hanken), 'Hanken stand-in', ui-sans-serif, system-ui, sans-serif;
+  --serif: var(--font-rokkitt), 'Rokkitt stand-in', 'Rokkitt stand-in on Android', ui-serif, Georgia, serif;
   --mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
-  --serif: var(--font-serif), ui-serif, Georgia, serif;
 
   /* Type scale: fluid between 20rem and 80rem viewports */
-  --step--3: 0.6875rem;
-  --step--2: 0.75rem;
-  --step--1: 0.875rem;
-  --step-0: 1rem;
-  --step-prose: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
-  --step-1: clamp(1.0625rem, 1.03rem + 0.2vw, 1.1875rem);
-  --step-2: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --step-3: clamp(1.625rem, 1.4rem + 1.1vw, 2.25rem);
-  --step-4: clamp(2rem, 1.55rem + 2.2vw, 3.25rem);
-  --step-5: clamp(2.25rem, 1.5rem + 3.6vw, 4.5rem);
+  --step--2: 0.875rem;
+  --step--1: 0.9375rem;
+  --step-0: 1.0625rem;
+  --step-prose: clamp(1.0625rem, 1.02rem + 0.22vw, 1.1875rem);
+  --step-1: clamp(1.125rem, 1.08rem + 0.25vw, 1.3125rem);
+  --step-2: clamp(1.4375rem, 1.32rem + 0.6vw, 1.8125rem);
+  --step-3: clamp(1.875rem, 1.5rem + 1.8vw, 3rem);
+  --step-4: clamp(2.375rem, 1.7rem + 3.2vw, 4.5rem);
+  --step-5: clamp(2.875rem, 1.7rem + 5.2vw, 5.75rem);
 
-  --leading-tight: 1.04;
-  --leading-snug: 1.25;
+  --leading-tight: 0.95;
+  --leading-snug: 1.12;
   --leading-body: 1.55;
-  --leading-prose: 1.72;
-  --tracking-display: -0.035em;
-  --tracking-heading: -0.025em;
-  --tracking-label: 0.06em;
-  --tracking-caps: 0.08em;
+  --leading-prose: 1.68;
+  --tracking-display: -0.022em;
+  --tracking-heading: -0.01em;
 
   /* Space: 4px base */
   --space-1: 0.25rem;
@@ -89,34 +93,28 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --space-9: 6rem;
-  --space-10: 8rem;
-  --section: clamp(1rem, 0.6rem + 1.5vw, 1.5rem);
-  /* Inner padding of a plate */
-  --plate-pad: clamp(1.25rem, 0.6rem + 3vw, 3rem);
-  /* Height of a plate's header bar */
-  --bar: 2.75rem;
+  /* Between the sections of a page */
+  --section: clamp(4rem, 2.8rem + 5vw, 7rem);
 
   /* Layout */
-  --page: 64rem;
-  --gutter: clamp(0.75rem, 0.3rem + 2vw, 2rem);
+  --page: 74rem;
+  --gutter: clamp(1rem, 0.3rem + 3.2vw, 3rem);
   --measure: 40rem;
-  --rail: 11rem;
+  --rail: 15rem;
 
   /* Shape */
-  --radius-1: 3px;
-  --radius-2: 6px;
-  --radius-3: 10px;
-  --radius-4: 14px;
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 12px;
   --hairline: 1px solid var(--line);
+  /* The side of a key, under its cap: buttons stand on it and sink when pressed */
+  --key: oklch(60% 0.05 170);
 
-  /* Motion. The long durations and the out and spring curves are for the home entrance, scroll reveals, and springy controls (the theme knob, cover zoom). */
+  /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-1: 120ms;
   --dur-2: 220ms;
-  --dur-3: 800ms;
-  --dur-4: 1100ms;
 
   /* Print: black on white in every theme (the résumé) */
   --print-bg: oklch(100% 0 0);
@@ -125,51 +123,57 @@
   --print-line: oklch(68.3% 0 0);
 }
 
-/* Dark theme: system preference unless the visitor chose light */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: oklch(15.5% 0.004 60);
-    --bg-raised: oklch(20.5% 0.005 60);
-    --bg-sunken: oklch(14% 0.005 60);
-    --fg: oklch(95% 0.004 85);
-    --fg-2: oklch(84% 0.004 85);
-    --fg-3: oklch(76% 0.004 85);
-    --line: oklch(29% 0.005 60);
-    --line-strong: oklch(42% 0.005 60);
-    --accent: oklch(78% 0.135 56);
-    --accent-mark: oklch(69% 0.195 42);
-    --accent-wash: oklch(34% 0.08 50);
-    --focus: oklch(95% 0.004 85);
-    --shadow:
-      0 1px 0 oklch(100% 0 0 / 0.05) inset, 0 1px 2px oklch(0% 0 0 / 0.4),
-      0 12px 32px -18px oklch(0% 0 0 / 0.8);
-    --edge: oklch(0% 0 0);
-    --screw: oklch(33% 0.005 60);
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.3 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-}
-
+/* The switch. Every light-dark() above follows color-scheme. */
 :root[data-theme='dark'] {
-  --bg: oklch(15.5% 0.004 60);
-  --bg-raised: oklch(20.5% 0.005 60);
-  --bg-sunken: oklch(14% 0.005 60);
-  --fg: oklch(95% 0.004 85);
-  --fg-2: oklch(84% 0.004 85);
-  --fg-3: oklch(76% 0.004 85);
-  --line: oklch(29% 0.005 60);
-  --line-strong: oklch(42% 0.005 60);
-  --accent: oklch(78% 0.135 56);
-  --accent-mark: oklch(69% 0.195 42);
-  --accent-wash: oklch(34% 0.08 50);
-  --focus: oklch(95% 0.004 85);
-  --shadow:
-    0 1px 0 oklch(100% 0 0 / 0.05) inset, 0 1px 2px oklch(0% 0 0 / 0.4), 0 12px 32px -18px oklch(0% 0 0 / 0.8);
-  --edge: oklch(0% 0 0);
-  --screw: oklch(33% 0.005 60);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.3 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
+}
+
+/*
+ * What a first visit shows until the web fonts arrive. Each size makes lines
+ * break where they break in the web font, so the page does not jump: it is the
+ * best of a scan over 22 pages at twelve widths. Android has no Times or Arial;
+ * its Roboto fits as it is.
+ */
+@font-face {
+  font-family: 'Rokkitt stand-in';
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT');
+  font-weight: 700;
+  size-adjust: 98.5%;
+  ascent-override: 82.9%;
+  descent-override: 32.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Rokkitt stand-in on Android';
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+  font-weight: 700;
+  size-adjust: 88%;
+  ascent-override: 92.8%;
+  descent-override: 36.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Hanken stand-in';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 400;
+  size-adjust: 101%;
+  ascent-override: 99%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Hanken stand-in';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600;
+  size-adjust: 95%;
+  ascent-override: 105.3%;
+  descent-override: 31.9%;
+  line-gap-override: 0%;
 }

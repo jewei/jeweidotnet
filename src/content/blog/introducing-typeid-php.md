@@ -1,8 +1,6 @@
 ---
 title: "TypeID PHP: type-safe, sortable IDs for PHP"
-description: "A PHP library for TypeIDs: UUIDv7 with a type prefix, like user_01h455vb4pex5vsknk084sn02q. Sortable, URL-safe, and one composer require away."
-image: ../../assets/projects/typeid-php.webp
-imageAlt: "TypeID for PHP cover with UserId and OrderId classes and identifier generation code."
+description: "A PHP library for TypeIDs: UUIDv7 with a type prefix, like user_ or product_. Sortable, URL-safe, and one composer require away."
 pubDate: "2025-04-26T10:53:29.000Z"
 updatedDate: "2026-05-31T15:36:55.000Z"
 tags: ["open-source"]

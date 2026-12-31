@@ -1,12 +1,12 @@
 ---
 /**
  * Layout for Markdown pages in src/pages/*.md (contact, privacy).
- * Frontmatter: `page` is a key in src/data/pages.ts; optional `updated`.
+ * Frontmatter: `page` is a key in src/data/pages.ts.
  */
 import Base from './Base.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Icon from '../components/Icon.astro';
 import { ogPath, pages, type PageKey } from '../data/pages';
+import { pageMachines } from '../machines';
 import { absolute, breadcrumbSchema } from '../lib/seo';
 import { personId, site } from '../site.config';
 
@@ -31,38 +31,32 @@ const schema = [
 ];
 ---
 
-<Base title={page.title} description={page.description} image={ogPath(key)} schema={schema} serif>
+<Base title={page.title} description={page.description} image={ogPath(key)} schema={schema}>
   <div class="wrap">
-    <PageHeader title={page.title} lede={lede ?? page.card}>
+    <PageHeader title={page.title} lede={lede ?? page.card} machine={pageMachines[key]}>
       {
         key === 'contact' && (
           <p class="cta">
             <a class="button button--primary" href={`mailto:${site.email}`}>
-              <Icon name="mail" /> {site.email}
+              {site.email}
             </a>
           </p>
         )
       }
     </PageHeader>
-    <div class="sheet plate">
-      <div class="prose body">
-        <slot />
-      </div>
+    <div class="prose body">
+      <slot />
     </div>
   </div>
 </Base>
 
 <style>
   .cta {
-    margin-top: var(--space-6);
-  }
-
-  .sheet {
-    margin-top: var(--section);
-    padding: var(--plate-pad);
+    margin-top: var(--space-5);
   }
 
   .body {
     max-width: var(--measure);
+    margin-top: var(--space-7);
   }
 </style>

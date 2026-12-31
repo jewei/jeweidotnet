@@ -1,5 +1,5 @@
 ---
-/** Topic filter links for /blog/ and /blog/<topic>/. */
+/** Topic links for /blog/ and /blog/<topic>/. */
 import { topicName, topicUrl, type TopicKey } from '../data/topics';
 
 interface Props {
@@ -13,13 +13,13 @@ const { topics, current, total } = Astro.props;
 <nav class="topic-nav" aria-label="Topics">
   <ul role="list">
     <li>
-      <a href="/blog/" aria-current={current ? undefined : 'page'}>All <span>{total}</span></a>
+      <a href="/blog/" aria-current={current ? undefined : 'page'}>All<span> {total}</span></a>
     </li>
     {
       topics.map(([topic, count]) => (
         <li>
           <a href={topicUrl(topic)} aria-current={topic === current ? 'page' : undefined}>
-            {topicName(topic)} <span>{count}</span>
+            {topicName(topic)}<span> {count}</span>
           </a>
         </li>
       ))
@@ -29,59 +29,35 @@ const { topics, current, total } = Astro.props;
 
 <style>
   .topic-nav {
-    margin-block: var(--space-6);
+    margin-top: var(--space-5);
   }
 
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0 var(--space-5);
   }
 
   a {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 36px;
-    padding-inline: var(--space-3);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-1);
-    background: var(--bg-raised);
-    font-family: var(--mono);
-    font-size: var(--step--3);
+    display: inline-block;
     font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--fg-2);
-    text-decoration: none;
-    transition:
-      border-color var(--dur-1) var(--ease),
-      color var(--dur-1) var(--ease),
-      transform var(--dur-1) var(--ease),
-      box-shadow var(--dur-1) var(--ease);
+    line-height: 40px;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color var(--dur-1) var(--ease);
   }
 
-  a:hover {
-    border-color: var(--fg);
-    color: var(--fg);
+  a:is(:hover, [aria-current='page']) {
+    text-decoration-color: var(--accent-mark);
   }
 
+  /* An inline-block takes no underline from its link. Its first space is for screen readers only. */
   a span {
-    font-family: var(--mono);
-    font-weight: 500;
-    letter-spacing: 0;
+    display: inline-block;
+    margin-left: 0.35em;
+    font-weight: 400;
     color: var(--fg-3);
-  }
-
-  /* The current topic is lit, like the header tab */
-  a[aria-current='page'] {
-    border-color: var(--edge);
-    background: var(--signal);
-    color: var(--on-signal);
-    box-shadow: var(--shadow-press);
-  }
-
-  a[aria-current='page'] span {
-    color: var(--on-signal);
   }
 </style>

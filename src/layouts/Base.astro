@@ -12,6 +12,7 @@ import { site } from '../site.config';
 import { absolute, documentTitle, graph, personSchema, websiteSchema } from '../lib/seo';
 import { scripts } from '../lib/scripts';
 import { ogImage } from '../lib/og';
+import { tokenHex } from '../lib/color';
 import '../styles/tokens.css';
 import tokens from '../styles/tokens.css?raw';
 import '../styles/base.css';
@@ -42,14 +43,6 @@ interface Common {
   markdown?: boolean;
   /** Use the exact title, without the author suffix. */
   rawTitle?: boolean;
-  /** Scroll reveals in the footer. Only the home page uses them. */
-  reveal?: boolean;
-  /**
-   * The page sets serif text (prose, the résumé headline): preload Source
-   * Serif. Other pages never download it; a preload there only competes with
-   * the fonts they use (a browser test checks).
-   */
-  serif?: boolean;
 }
 
 /**
@@ -69,8 +62,6 @@ const {
   index = true,
   markdown = true,
   rawTitle = false,
-  reveal = false,
-  serif = false,
 } = Astro.props;
 
 const path = Astro.url.pathname;
@@ -96,11 +87,9 @@ if (typeof image === 'string') {
   };
 }
 
-// <meta name="theme-color"> takes a colour, not a custom property, so read
-// --bg from tokens.css: the light theme first, then the dark theme. site.js
-// sets both tags to the active theme's --bg at runtime.
-const [lightBg, darkBg] = Array.from(tokens.matchAll(/--bg:\s*([^;]+);/g), (match) => match[1]);
-if (!lightBg || !darkBg) throw new Error('Base.astro: no light and dark --bg in tokens.css');
+// <meta name="theme-color"> takes a colour, not a custom property, so these
+// come from tokens.css. site.js updates both when the visitor switches theme.
+const themeColor = { light: tokenHex(tokens, 'bg'), dark: tokenHex(tokens, 'bg', 'dark') };
 
 const jsonLd = graph(websiteSchema(), personSchema(), ...schema);
 const speculation = JSON.stringify({
@@ -119,13 +108,14 @@ const speculation = JSON.stringify({
     <meta name="robots" content={index ? 'index, follow, max-image-preview:large' : 'noindex, follow'} />
     <meta name="author" content={site.author} />
 
-    <meta name="theme-color" content={lightBg} media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content={darkBg} media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)" />
     <script is:inline src={scripts.theme}></script>
 
-    <Font cssVariable="--font-geist" preload />
-    <Font cssVariable="--font-geist-mono" preload />
-    <Font cssVariable="--font-serif" preload={serif && [{ style: 'normal' }]} />
+    {/* Every page sets headings, text, and semibold text. Italics and code load when a page has them. */}
+    <Font cssVariable="--font-rokkitt" preload />
+    <Font cssVariable="--font-hanken" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-geist-mono" />
 
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
@@ -175,7 +165,7 @@ const speculation = JSON.stringify({
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer reveal={reveal} />
+    <Footer />
   </body>
 </html>
 
@@ -189,7 +179,7 @@ const speculation = JSON.stringify({
     border-radius: var(--radius-2);
     background: var(--fg);
     color: var(--bg);
-    font-weight: 500;
+    font-weight: 600;
     text-decoration: none;
     transform: translateY(-200%);
   }
