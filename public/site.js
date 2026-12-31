@@ -1,4 +1,4 @@
-// Site behaviour: theme toggle, code copy, the home page's clock and eyes. No dependencies.
+// Site behaviour: theme toggle, code copy, the footer's year, the home page's clock and eyes. No dependencies.
 // Loaded with `defer` on every page. It must stay under 8 KB.
 (function () {
   var root = document.documentElement;
@@ -104,6 +104,12 @@
 
   media.addEventListener('change', syncThemeUi);
   syncThemeUi();
+
+  // Footer: a page built last year shows the new year too. A clock that is
+  // behind never moves it back.
+  var year = document.querySelector('[data-year]');
+  var thisYear = new Date().getFullYear();
+  if (year && thisYear > year.textContent) year.textContent = thisYear;
 
   // Home intro: the local time, HH:MM.
   var clock = document.querySelector('[data-clock]');

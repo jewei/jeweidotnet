@@ -436,6 +436,24 @@ describe('theme toggle', () => {
   });
 });
 
+describe('footer', () => {
+  test('its year follows the calendar, not the last build', async () => {
+    const { page, context } = await open('/blog/');
+    const year = page.locator('.footer [data-year]');
+    const built = Number(await year.textContent());
+    for (const [now, shown] of [
+      [built + 1, built + 1],
+      // A clock that is behind must not move the year back
+      [built - 1, built],
+    ]) {
+      await page.clock.setFixedTime(new Date(now, 0, 1, 9));
+      await page.reload();
+      await expect.poll(() => year.textContent()).toBe(String(shown));
+    }
+    await context.close();
+  });
+});
+
 describe('home portrait', () => {
   /** The home page with the irises painted in, and helpers that read what is on screen. */
   async function portrait(options: { width?: number; scale?: number } = {}) {
