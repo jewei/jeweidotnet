@@ -1,5 +1,5 @@
 /**
- * Asset and dependency rules. Runs without a build: `vp test tests/unit`.
+ * Asset, date, and dependency rules. Runs without a build: `vp test tests/unit`.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -56,6 +56,17 @@ describe('images', () => {
       .map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
       .join('\n');
     expect(filesUnder('src/assets').filter((file) => !source.includes(path.basename(file)))).toEqual([]);
+  });
+});
+
+describe('dates', () => {
+  test('build code does not read dates in the time zone of the build machine', () => {
+    // Cloudflare builds in UTC. From 16:00 there, it is already tomorrow in Kuala Lumpur.
+    const local = /\.get(FullYear|Month|Date|Day|Hours|Minutes)\(\)/;
+    const found = [...filesUnder('src'), ...filesUnder('scripts')]
+      .filter((file) => /\.(astro|ts)$/.test(file))
+      .filter((file) => local.test(fs.readFileSync(path.join(root, file), 'utf8')));
+    expect(found, 'use formatDate, or toLocaleDateString with { timeZone: site.timeZone }').toEqual([]);
   });
 });
 

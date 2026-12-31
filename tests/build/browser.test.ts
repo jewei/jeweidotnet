@@ -436,6 +436,24 @@ describe('theme toggle', () => {
   });
 });
 
+describe('footer', () => {
+  test('its year follows the calendar, not the last build', async () => {
+    const { page, context } = await open('/blog/');
+    const year = page.locator('.footer [data-year]');
+    const built = Number(await year.textContent());
+    for (const [now, shown] of [
+      [built + 1, built + 1],
+      // A clock that is behind must not move the year back
+      [built - 1, built],
+    ]) {
+      await page.clock.setFixedTime(new Date(now, 0, 1, 9));
+      await page.reload();
+      await expect.poll(() => year.textContent()).toBe(String(shown));
+    }
+    await context.close();
+  });
+});
+
 describe('home portrait', () => {
   /** The home page with the irises painted in, and helpers that read what is on screen. */
   async function portrait(options: { width?: number; scale?: number } = {}) {
@@ -641,6 +659,37 @@ describe('headings', () => {
     );
     expect(new Set(gaps.map(({ block }) => block))).toEqual(new Set(['p', 'table-scroll', 'code']));
     expect(gaps.filter(({ gap }) => gap > 24)).toEqual([]);
+    await context.close();
+  });
+});
+
+describe('linked pictures', () => {
+  // This post has a linked picture, a plain one, one with a caption, and links in its text
+  const post = '/2026-year-in-review/';
+
+  test('only a link in text ends in an arrow', async () => {
+    const { page, context } = await open(post);
+    const links = await page.locator('.prose a[data-external]').evaluateAll((all) =>
+      all.map((link) => ({
+        picture: link.querySelector('img') !== null,
+        arrow: getComputedStyle(link, '::after').content.includes('↗'),
+      })),
+    );
+    expect(new Set(links.map(({ picture }) => picture))).toEqual(new Set([true, false]));
+    expect(links.filter(({ picture, arrow }) => picture === arrow)).toEqual([]);
+    await context.close();
+  });
+
+  test('a linked picture has the same space around it as the others', async () => {
+    const { page, context } = await open(post);
+    const space = await page.locator('.prose > :has(img)').evaluateAll((blocks) =>
+      blocks.map((block) => {
+        const { marginTop, marginBottom } = getComputedStyle(block);
+        return `${marginTop} above, ${marginBottom} below`;
+      }),
+    );
+    expect(space.length).toBeGreaterThan(2);
+    expect(new Set(space).size, space.join('; ')).toBe(1);
     await context.close();
   });
 });

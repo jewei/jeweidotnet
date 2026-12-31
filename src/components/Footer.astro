@@ -2,7 +2,9 @@
 import Wordmark from './Wordmark.astro';
 import { footerNav, site } from '../site.config';
 
-const year = new Date().getFullYear();
+// The year in the site's own time zone: Cloudflare builds in UTC, eight hours
+// behind. public/site.js moves it on when the last build is from last year.
+const year = new Date().toLocaleDateString('en', { timeZone: site.timeZone, year: 'numeric' });
 const isExternal = (href: string) => /^https?:/.test(href);
 ---
 
@@ -11,8 +13,8 @@ const isExternal = (href: string) => /^https?:/.test(href);
     <div class="footer__brand">
       <Wordmark />
       <p>
-        © {site.firstYear}–{year} {site.author}. Built with Astro on Cloudflare Pages, set in Rokkitt and Hanken
-        Grotesk. Every page is also <a href="/llms.txt">Markdown for agents</a>.
+        © {site.firstYear}–<span data-year>{year}</span> {site.author}. Built with Astro on Cloudflare Pages, set in
+        Rokkitt and Hanken Grotesk. Every page is also <a href="/llms.txt">Markdown for agents</a>.
       </p>
     </div>
 

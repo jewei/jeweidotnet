@@ -2,16 +2,17 @@
 title: A PHP engineer’s 2026 with coding agents
 description: "After fifteen years of PHP, my top GitHub languages in 2026 were Swift and Go. Here is how coding agents changed what I build."
 pubDate: "2026-12-04T00:00:00.000+08:00"
+updatedDate: "2027-01-01T00:00:00.000+08:00"
 tags: ["ai", "open-source", "php"]
 ---
 
-After more than fifteen years of working with PHP, my 2026 GitHub Wrapped ranked Swift at 49% and Go at 28% as my top two languages. PHP came fourth, at 9%.
+After more than fifteen years of working with PHP, my 2026 GitHub Wrapped ranked Swift at 49% and Go at 28% as my top two languages. PHP came fourth, at 8%.
 
 PHP was still what I used at work. What changed was everything I built outside it. With coding agents, not knowing a language stopped being enough of a reason to rule out a project.
 
-[![Jewei's GitHub Wrapped 2026 card showing 11,784 commits, a 112-day streak, October as the busiest month, Monday as the busiest day, 30 stars, and top languages Swift 49%, Go 28%, TypeScript 10%, PHP 9%, and Shell 4%](../../assets/content/git-wrapped-2026.webp)](https://git-wrapped.com/2026/jewei)
+[![Jewei's GitHub Wrapped 2026 card showing 16,604 commits, a 112-day streak, October as the busiest month, Monday as the busiest day, 34 stars, and top languages Swift 49%, Go 28%, TypeScript 11%, PHP 8%, and Shell 4%](../../assets/content/git-wrapped-2026.webp)](https://git-wrapped.com/2026/jewei)
 
-Nearly 85% of my 11,784 commits happened between September and November. Working with agents changes the shape of Git history. Bug fixes, regression tests, and changelog updates often land as separate commits, and review rounds multiply them quickly. Commit volume measures how often I iterated, not whether the software is any good.
+Nearly 90% of my 16,604 commits happened between September and December. Working with agents changes the shape of Git history. Bug fixes, regression tests, and changelog updates often land as separate commits, and review rounds multiply them quickly. Commit volume measures how often I iterated, not whether the software is any good.
 
 ## Building outside PHP
 
@@ -66,7 +67,9 @@ Over the following months, I started giving tighter instructions, attaching scre
 
 By November, I was regularly using different models to review each other's work. One agent implements a change, another reviews the PR diff, the findings get fixed, and CI verifies the build. Back in June, when I wrote about multi-agent workflows, that part was mostly theory. By November, it was how I worked day to day.
 
-My main setup for driving agents changed along the way too. I went from plain Ghostty terminal tabs to the Herdr TUI, then to the Herdr app, and now to T3 Code.
+My main setup for driving agents changed along the way too. I went from plain Ghostty terminal tabs to the Herdr TUI, then to the Herdr app, and now to T3 Code. Its Wrapped card starts only in late November, yet it counts 856 prompts and up to 12 agents at once.
+
+![Jewei's T3 Code Wrapped 2026 card showing Opus 5.5 as the main model for 22 days, 12 agents at once, 10 AM as the busiest hour, 856 prompts, 102 prompts in one thread, 27 active days, and a weekly chart from November 23 to December 21 where Claude leads Gemini and Codex every week](../../assets/content/t3-code-wrapped-2026.webp)
 
 Building in Swift, Rust, and Go hasn't made me fluent in any of them. I delegate most of the implementation and debugging to agents, which lets me work in languages I wouldn't have chosen before. My time goes into setting direction, evaluating proposed changes, and checking whether the software behaves the way I intended.
 
