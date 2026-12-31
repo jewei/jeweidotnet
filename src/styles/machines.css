@@ -1,0 +1,102 @@
+/*
+ * The machines: colours for the classes that src/machines/kit.ts writes, and
+ * the working part that moves when you point at a machine or its card.
+ */
+
+.machine {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke-linejoin: round;
+}
+
+.machine [class] {
+  fill: var(--c);
+}
+
+/*
+ * Edge smoothing lets the page show between two faces that meet. A hair of its
+ * own colour around each face closes the seam.
+ */
+.machine path:not(.s, .sh, .st) {
+  stroke: var(--c);
+  stroke-width: 0.5px;
+}
+
+/* A line, not a shape */
+.machine .s {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+}
+
+.machine text {
+  font-family: var(--serif);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.machine .m1 {
+  --c: var(--m1);
+}
+.machine .m2 {
+  --c: var(--m2);
+}
+.machine .m3 {
+  --c: var(--m3);
+}
+.machine .m4 {
+  --c: var(--m4);
+}
+.machine .k1 {
+  --c: var(--k1);
+}
+.machine .k2 {
+  --c: var(--k2);
+}
+.machine .k3 {
+  --c: var(--k3);
+}
+.machine .k4 {
+  --c: var(--k4);
+}
+.machine .w1 {
+  --c: var(--w1);
+}
+.machine .w2 {
+  --c: var(--w2);
+}
+.machine .w3 {
+  --c: var(--w3);
+}
+.machine .w4 {
+  --c: var(--w4);
+}
+.machine .a1 {
+  --c: var(--a1);
+}
+.machine .a2 {
+  --c: var(--a2);
+}
+.machine .a3 {
+  --c: var(--a3);
+}
+.machine .a4 {
+  --c: var(--a4);
+}
+.machine .sh {
+  --c: var(--sh);
+}
+.machine .st {
+  --c: var(--st);
+}
+
+.machine .go {
+  transition: translate var(--dur-2) var(--ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.card, .machine):hover .go {
+    translate: var(--x) var(--y);
+  }
+}
