@@ -663,6 +663,37 @@ describe('headings', () => {
   });
 });
 
+describe('linked pictures', () => {
+  // This post has a linked picture, a plain one, one with a caption, and links in its text
+  const post = '/2026-year-in-review/';
+
+  test('only a link in text ends in an arrow', async () => {
+    const { page, context } = await open(post);
+    const links = await page.locator('.prose a[data-external]').evaluateAll((all) =>
+      all.map((link) => ({
+        picture: link.querySelector('img') !== null,
+        arrow: getComputedStyle(link, '::after').content.includes('↗'),
+      })),
+    );
+    expect(new Set(links.map(({ picture }) => picture))).toEqual(new Set([true, false]));
+    expect(links.filter(({ picture, arrow }) => picture === arrow)).toEqual([]);
+    await context.close();
+  });
+
+  test('a linked picture has the same space around it as the others', async () => {
+    const { page, context } = await open(post);
+    const space = await page.locator('.prose > :has(img)').evaluateAll((blocks) =>
+      blocks.map((block) => {
+        const { marginTop, marginBottom } = getComputedStyle(block);
+        return `${marginTop} above, ${marginBottom} below`;
+      }),
+    );
+    expect(space.length).toBeGreaterThan(2);
+    expect(new Set(space).size, space.join('; ')).toBe(1);
+    await context.close();
+  });
+});
+
 describe('article contents', () => {
   // WebKit has no :target-current yet: the list shows no tick there.
   test.skipIf(inWebKit)('marks the section in view', async () => {

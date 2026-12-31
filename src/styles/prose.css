@@ -43,7 +43,9 @@
 }
 
 /* heading + box: as close as text, plus the space that text has above its letters */
-.prose :is(h2, h3, h4) + :is(blockquote, figure, .table-scroll, .code, p:has(> img:only-child)) {
+.prose
+  :is(h2, h3, h4)
+  + :is(blockquote, figure, .table-scroll, .code, p:has(> img:only-child, > a:only-child > img)) {
   margin-top: 1.1em;
 }
 
@@ -98,7 +100,7 @@
   text-decoration-thickness: 4px;
 }
 
-.prose a[data-external]::after {
+.prose a[data-external]:not(:has(img))::after {
   content: '↗';
   display: inline-block;
   margin-left: 0.1em;
@@ -106,10 +108,6 @@
   color: var(--fg-3);
   vertical-align: 0.35em;
   text-decoration: none;
-}
-
-.prose a:has(img)::after {
-  content: none;
 }
 
 .prose :is(ul, ol) {
@@ -195,7 +193,7 @@
   height: auto;
 }
 
-.prose p:has(> img:only-child),
+.prose p:has(> img:only-child, > a:only-child > img),
 .prose figure {
   margin-block: 2em;
 }
