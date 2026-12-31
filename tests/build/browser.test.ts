@@ -627,6 +627,24 @@ describe('reading progress', () => {
   );
 });
 
+describe('headings', () => {
+  // This post has text, a table, and a code block under its headings
+  test('a heading stays close to what it heads (add a new kind of box to "heading + box" in prose.css)', async () => {
+    const { page, context } = await open('/database-primary-key/', 1440);
+    const gaps = await page.locator('.prose :is(h2, h3, h4) + *').evaluateAll((blocks) =>
+      blocks.map((block) => ({
+        block: block.className || block.localName,
+        gap:
+          block.getBoundingClientRect().top -
+          (block.previousElementSibling?.getBoundingClientRect().bottom ?? 0),
+      })),
+    );
+    expect(new Set(gaps.map(({ block }) => block))).toEqual(new Set(['p', 'table-scroll', 'code']));
+    expect(gaps.filter(({ gap }) => gap > 24)).toEqual([]);
+    await context.close();
+  });
+});
+
 describe('article contents', () => {
   // WebKit has no :target-current yet: the list shows no tick there.
   test.skipIf(inWebKit)('marks the section in view', async () => {

@@ -42,6 +42,11 @@
   margin-top: 0.75em;
 }
 
+/* heading + box: as close as text, plus the space that text has above its letters */
+.prose :is(h2, h3, h4) + :is(blockquote, figure, .table-scroll, .code, p:has(> img:only-child)) {
+  margin-top: 1.1em;
+}
+
 /*
  * Permalink "#" after headings. The "#" stays an inline glyph, so the heading
  * wraps as before; its 36px target is a centred box around it. The absolute
